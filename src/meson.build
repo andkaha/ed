@@ -1,0 +1,1 @@
+executable('ed', 'main.c')
