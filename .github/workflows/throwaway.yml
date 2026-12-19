@@ -21,9 +21,8 @@ jobs:
           apk add --no-cache git
       - name: Checkout code
         uses: actions/checkout@v7
-        with:
-          set-safe-directory: $GITHUB_WORKSPACE
       - name: Check Git object format and commit signature
         run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git rev-parse --show-object-format
           git log --show-signature -1
