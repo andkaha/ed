@@ -1,3 +1,5 @@
-executable('ed', 'main.c',
-  install: true,
+executable(
+    'ed',
+    'main.c',
+    install: true,
 )
