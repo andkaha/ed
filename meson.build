@@ -8,4 +8,5 @@ project('ed', 'c',
     'warning_level=3',
   ]
 )
+add_project_arguments('-D_XOPEN_SOURCE=700', language: 'c')
 subdir('src')
