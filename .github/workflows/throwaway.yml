@@ -22,7 +22,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
-          set-safe-directory: true
+          set-safe-directory: $GITHUB_WORKSPACE
       - name: Check Git object format and commit signature
         run: |
           git rev-parse --show-object-format
