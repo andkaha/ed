@@ -3,7 +3,6 @@ BasedOnStyle: LLVM
 # Indentation
 IndentWidth: 8
 UseTab: ForIndentation
-ContinuationIndentWidth: 4
 
 # Braces
 BreakBeforeBraces: Custom
@@ -11,22 +10,13 @@ BraceWrapping:
   AfterFunction: true
 
 # Functions
-AlwaysBreakAfterReturnType: All
+BreakAfterReturnType: AllDefinitions
 BinPackParameters: false
 BinPackArguments: false
 BreakAfterOpenBracketFunction: true
 
 # Control structures
-AllowShortIfStatementsOnASingleLine: Never
-IndentCaseLabels: true
-
-# Pointers
-PointerAlignment: Right
-DerivePointerAlignment: false
-
-# Preprocessor
-IndentPPDirectives: None
+IndentCaseLabels: false
 
 # General
-ColumnLimit: 80
 SortIncludes: Never
