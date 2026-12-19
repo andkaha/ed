@@ -1,0 +1,26 @@
+name: CI
+  on:
+    push:
+      branches:
+        - develop
+    pull_request:
+      branches:
+        - develop
+
+    workflow_dispatch:
+
+  jobs:
+    build:
+      runs_on: ubuntu-latest
+      container: alpine:latest
+
+      steps:
+        - name: Install Git
+          run: |
+            apk add --no-cache git
+        - name: Checkout code
+          uses: actions/checkout@v3
+        - name: Check Git object format and commit signature
+          run: |
+            git rev-parse --show-object-format
+            git log --show-signature -1
