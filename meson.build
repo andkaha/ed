@@ -8,5 +8,18 @@ project('ed', 'c',
     'warning_level=3',
   ]
 )
+
 add_project_arguments('-D_XOPEN_SOURCE=700', language: 'c')
+
+cc = meson.get_compiler('c')
+
+warning_args = cc.get_supported_arguments([
+  '-Wmissing-prototypes',
+  '-Wstrict-prototypes',
+  '-Wshadow',
+  '-Wimplicit-fallthrough',
+])
+
+add_project_arguments(warning_args, language: 'c')
+
 subdir('src')
