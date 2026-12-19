@@ -21,6 +21,8 @@ jobs:
           apk add --no-cache git
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          set-safe-directory: true
       - name: Check Git object format and commit signature
         run: |
           git rev-parse --show-object-format
