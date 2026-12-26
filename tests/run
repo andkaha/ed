@@ -1,0 +1,49 @@
+#!/bin/sh
+
+bail_out () {
+	printf 'Bail out! %s\n' "$*"
+	exit 1
+}
+
+if [ "$#" -lt 2 ]; then
+	bail_out 'Expecting at least two arguments: executable and path to test cases'
+fi
+
+exe=$1; shift
+
+if [ ! -x "$exe" ]; then
+	bail_out 'Executable is not found or not executable'
+fi
+
+case $exe in
+	/*)
+		;;
+	*)
+		bail_out 'Executable path must be absolute'
+esac
+
+cases=$1; shift
+
+if [ ! -d "$cases" ]; then
+	bail_out 'Test cases directory is not found'
+fi
+
+case $cases in
+	/*)
+		;;
+	*)
+		bail_out 'Test cases path must be absolute'
+esac
+
+if [ "$#" -gt 0 ]; then
+	for test do
+		if [ ! -f "$cases/$test" ]; then
+			bail_out "Test case '$test' is not found"
+		fi
+		shift; set -- "$@" "$cases/$test"
+	done
+else
+	set -- $cases/*
+fi
+
+# vim: ft=sh

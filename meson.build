@@ -27,3 +27,4 @@ warning_args = cc.get_supported_arguments(
 add_project_arguments(warning_args, language: 'c')
 
 subdir('src')
+subdir('tests')
