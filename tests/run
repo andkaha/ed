@@ -1,8 +1,14 @@
 #!/bin/sh
 
+set -u
+
 bail_out () {
 	printf 'Bail out! %s\n' "$*"
 	exit 2
+}
+
+cleanup () {
+	rm -rf "$tmpdir"
 }
 
 if [ "$#" -lt 2 ]; then
@@ -22,28 +28,60 @@ case $exe in
 		bail_out 'Executable path must be absolute'
 esac
 
-cases=$1; shift
+cases_dir=$1; shift
 
-if [ ! -d "$cases" ]; then
+if [ ! -d "$cases_dir" ]; then
 	bail_out 'Test cases directory is not found'
 fi
 
-case $cases in
+case $cases_dir in
 	/*)
 		;;
 	*)
 		bail_out 'Test cases path must be absolute'
 esac
 
-if [ "$#" -gt 0 ]; then
-	for test do
-		if [ ! -f "$cases/$test" ]; then
-			bail_out "Test case '$test' is not found"
-		fi
-		shift; set -- "$@" "$cases/$test"
-	done
-else
-	set -- $cases/*
+if [ "$#" -eq 0 ]; then
+	set -- "$cases_dir"/*/
+	if [ "$1" = "$cases_dir/*/" ] || [ ! -d "$1" ]; then
+		bail_out 'No test cases found'
+	fi
 fi
+
+for single_case do
+	shift
+
+	single_case=${single_case%/}
+	case $single_case in
+		"$cases_dir"/*)
+			;;
+		*)
+			single_case=$cases_dir/$single_case
+	esac
+
+	if [ ! -d "$single_case" ]; then
+		bail_out "Test case '$single_case' is not a directory"
+	elif [ ! -f "$single_case/cmds" ]; then
+		bail_out "Test case '$single_case' does not contain 'cmds' file"
+	fi
+
+	single_case_name=${single_case##*/}
+	case $single_case_name in
+		*[!A-Za-z0-9_-]*)
+			;;
+		*)
+			bail_out "Test case '$single_case_name' contains invalid characters in its name"
+	esac
+
+	set -- "$@" "$single_case"
+done
+
+tmpdir=$(mktemp -d)
+trap cleanup EXIT
+trap 'cleanup; exit 2' INT TERM
+
+for single_case do
+	casetmp=$(mktemp -d "$tmpdir/XXXXXXX")
+done
 
 # vim: ft=sh
