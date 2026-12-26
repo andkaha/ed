@@ -130,6 +130,8 @@ for single_case do
 			if ! cmp -s "$casetmp/$stream" "$expected_stream"; then
 				err=true
 				reason="Output mismatch in '$stream' stream"
+				diff -u "$expected_stream" "$casetmp/$stream" |
+				sed 's/^/# /'
 				break
 			fi
 		done
