@@ -1,0 +1,201 @@
+#!/bin/sh
+
+set -u
+
+export LC_ALL=C
+
+ok () {
+	reason=${3:+" # $3"}
+	printf 'ok %d - %s%s\n' "$1" "$2" "$reason"
+}
+
+not_ok () {
+	reason=${3:+" # $3"}
+	printf 'not ok %d - %s%s\n' "$1" "$2" "$reason"
+}
+
+skip () {
+	reason=${3:+" $3"}
+	ok "$1" "$2" "SKIP$reason"
+}
+
+todo () {
+	reason=${3:+" $3"}
+	not_ok "$1" "$2" "TODO$reason"
+}
+
+todo_unexpected () {
+	reason=${3:+" $3"}
+	ok "$1" "$2" "TODO$reason (unexpected)"
+}
+
+bail_out () {
+	printf 'Bail out! %s\n' "$*"
+	exit 2
+}
+
+cleanup () {
+	rm -rf "$tmpdir"
+}
+
+if [ "$#" -lt 2 ]; then
+	bail_out 'Expecting at least two arguments: executable and path to test cases'
+fi
+
+exe=$1; shift
+
+if [ ! -x "$exe" ]; then
+	bail_out 'Executable is not found or not executable'
+fi
+
+case $exe in
+	/*)
+		;;
+	*)
+		bail_out 'Executable path must be absolute'
+esac
+
+cases_dir=$1; shift
+
+if [ ! -d "$cases_dir" ]; then
+	bail_out 'Test cases directory is not found'
+fi
+
+case $cases_dir in
+	/*)
+		;;
+	*)
+		bail_out 'Test cases path must be absolute'
+esac
+
+if [ "$#" -eq 0 ]; then
+	set -- "$cases_dir"/*/
+	if [ "$1" = "$cases_dir/*/" ] || [ ! -d "$1" ]; then
+		set --
+	fi
+fi
+
+for single_case do
+	shift
+
+	single_case=${single_case%/}
+	case $single_case in
+		"$cases_dir"/*)
+			;;
+		*)
+			single_case=$cases_dir/$single_case
+	esac
+
+	if [ ! -d "$single_case" ]; then
+		bail_out "Test case '$single_case' is not a directory"
+	elif [ ! -f "$single_case/cmds" ]; then
+		bail_out "Test case '$single_case' does not contain 'cmds' file"
+	fi
+
+	single_case_name=${single_case##*/}
+	case $single_case_name in
+		*[!A-Za-z0-9_-]*)
+			bail_out "Test case '$single_case_name' contains invalid characters in its name"
+			;;
+		*)
+	esac
+
+	set -- "$@" "$single_case"
+done
+
+tmpdir=$(mktemp -d) || bail_out 'Failed to create temporary directory'
+trap cleanup EXIT
+trap 'cleanup; exit 2' INT TERM HUP
+
+# Test plan.
+printf '1..%d\n' "$#"
+
+# Iterate over all selected test cases and run them.
+testnum=0
+failed=0
+for single_case do
+	testnum=$((testnum + 1))
+
+	todo=false
+	given_reason=
+
+	# Read status file, if it exists.
+	# Four types of status files are supported:
+	# 0. Nonexistent status file: expected exit code is 0.
+	# 1. A single number: expected exit code is that number.
+	# 2. "SKIP <reason>": skip the test case with the given reason.
+	# 3. "TODO <reason>": mark the test case as TODO with the given reason.
+	#
+	# A SKIP means don't even run the test, and report it as skipped.
+	# A TODO means run the test, and expect non-zero exit code or
+	# a mismatch for one of the output streams.
+
+	if [ -f "$single_case/status" ]; then
+		IFS=' ' read -r expected given_reason <"$single_case/status"
+		case $expected in
+			SKIP)
+				skip "$testnum" "$single_case_name" "$given_reason"
+				continue
+				;;
+			TODO)
+				todo=true
+				;;
+			*[!0-9]*)
+				bail_out "Invalid status file in test case '$single_case_name'"
+				;;
+			*)
+				expected_rc=${expected:-0}
+		esac
+	else
+		expected_rc=0
+	fi
+
+	casedir=$(mktemp -d "$tmpdir/XXXXXXX") || bail_out 'Failed to create temporary directory for test case'
+	rundir=$(mktemp -d "$casedir/XXXXXXX") || bail_out 'Failed to create temporary run directory for test case'
+
+	(
+		cd "$rundir" && "$exe" <"$single_case/cmds"
+	) >"$casedir/out" 2>"$casedir/err"
+	rc=$?
+
+	if "$todo" && [ "$rc" -ne 0 ]; then
+		todo "$testnum" "$single_case_name" "$given_reason"
+		continue
+	fi
+	if ! "$todo" && [ "$rc" != "$expected_rc" ]; then
+		not_ok "$testnum" "$single_case_name" "Expected exit code: $expected_rc, got: $rc"
+		failed=$((failed + 1))
+		continue
+	fi
+	for stream in out err; do
+		if [ -f "$single_case/$stream" ]; then
+			expected_stream=$single_case/$stream
+		else
+			expected_stream=/dev/null
+		fi
+		if ! cmp -s "$casedir/$stream" "$expected_stream"; then
+			if "$todo"; then
+				todo "$testnum" "$single_case_name" "$given_reason"
+			else
+				not_ok "$testnum" "$single_case_name" "Output mismatch in $stream"
+				failed=$((failed + 1))
+			fi
+			diff -u "$expected_stream" "$casedir/$stream" | sed 's/^/# /'
+			continue 2
+		fi
+	done
+
+	if "$todo"; then
+		todo_unexpected "$testnum" "$single_case_name" "$given_reason"
+		failed=$((failed + 1))
+		continue
+	fi
+
+	ok "$testnum" "$single_case_name"
+done
+
+if [ "$failed" -gt 0 ]; then
+	exit 1
+fi
+
+# vim: ft=sh
