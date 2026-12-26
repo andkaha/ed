@@ -2,6 +2,14 @@
 
 set -u
 
+ok () {
+	printf 'ok %d - %s\n' "$1" "$2"
+}
+
+not_ok () {
+	printf 'not ok %d - %s\n' "$1" "$2"
+}
+
 bail_out () {
 	printf 'Bail out! %s\n' "$*"
 	exit 2
@@ -76,14 +84,28 @@ for single_case do
 	set -- "$@" "$single_case"
 done
 
-tmpdir=$(mktemp -d)
+tmpdir=$(mktemp -d) || bail_out 'Failed to create temporary directory'
 trap cleanup EXIT
-trap 'cleanup; exit 2' INT TERM
+trap 'cleanup; exit 2' INT TERM HUP
 
 printf '1..%d\n' "$#"
 
+testnum=0
 for single_case do
-	casetmp=$(mktemp -d "$tmpdir/XXXXXXX")
+	casetmp=$(mktemp -d "$tmpdir/XXXXXXX") || bail_out 'Failed to create temporary directory for test case'
+
+	testnum=$((testnum + 1))
+	(
+		cd "$casetmp" &&
+		"$exe" <"$single_case/cmds"
+	) >"$casetmp/stdout" 2>"$casetmp/stderr"
+	rc=$?
+
+	if [ "$rc" -eq 0 ]; then
+		ok "$testnum" "$single_case_name"
+	else
+		not_ok "$testnum" "$single_case_name"
+	fi
 done
 
 # vim: ft=sh
