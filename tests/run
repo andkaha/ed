@@ -24,6 +24,11 @@ todo () {
 	not_ok "$1" "$2" "TODO$reason"
 }
 
+todo_unexpected () {
+	reason=${3+:" $3"}
+	ok "$1" "$2" "TODO$reason (unexpected)"
+}
+
 bail_out () {
 	printf 'Bail out! %s\n' "$*"
 	exit 2
@@ -102,46 +107,81 @@ tmpdir=$(mktemp -d) || bail_out 'Failed to create temporary directory'
 trap cleanup EXIT
 trap 'cleanup; exit 2' INT TERM HUP
 
+# Test plan.
 printf '1..%d\n' "$#"
 
+# Iterate over all selected test cases and run them.
 testnum=0
 for single_case do
-	err=false
+	testnum=$((testnum + 1))
+
+	todo=false
+	given_reason=
+
+	# Read status file, if it exists.
+	# Four types of status files are supported:
+	# 0. Nonexistent status file: expected exit code is 0.
+	# 1. A single number: expected exit code is that number.
+	# 2. "SKIP <reason>": skip the test case with the given reason.
+	# 3. "TODO <reason>": mark the test case as TODO with the given reason.
+	#
+	# A SKIP means don't even run the test, and report it as skipped.
+	# A TODO means run the test, and expect non-zero exit code.
+
+	if [ -f "$single_case/status" ]; then
+		IFS=' ' read -r expected given_reason <"$single_case/status"
+		case $expected in
+			SKIP)
+				skip "$testnum" "$single_case_name" "$given_reason"
+				continue
+				;;
+			TODO)
+				todo=true
+				;;
+			[0-9]*)
+				expected_rc=$expected
+				;;
+			*)
+				bail_out "Invalid status file in test case '$single_case_name'"
+		esac
+	else
+		expected_rc=0
+	fi
 
 	casetmp=$(mktemp -d "$tmpdir/XXXXXXX") || bail_out 'Failed to create temporary directory for test case'
 
-	testnum=$((testnum + 1))
 	(
-		cd "$casetmp" &&
-		"$exe" <"$single_case/cmds"
+		cd "$casetmp" && "$exe" <"$single_case/cmds"
 	) >"$casetmp/out" 2>"$casetmp/err"
 	rc=$?
 
-	if [ "$rc" -ne 0 ]; then
-		err=true
-		reason="Non-zero exit code: $rc"
-	else
-		for stream in out err; do
-			if [ -f "$single_case/$stream" ]; then
-				expected_stream=$single_case/$stream
-			else
-				expected_stream=/dev/null
-			fi
-			if ! cmp -s "$casetmp/$stream" "$expected_stream"; then
-				err=true
-				reason="Output mismatch in '$stream' stream"
-				diff -u "$expected_stream" "$casetmp/$stream" |
-				sed 's/^/# /'
-				break
-			fi
-		done
+	if "$todo"; then
+		if [ "$rc" = 0 ]; then
+			todo_unexpected "$testnum" "$single_case_name" "$given_reason"
+		else
+			todo "$testnum" "$single_case_name" "$given_reason"
+		fi
+		continue
 	fi
+	if [ "$rc" != "$expected_rc" ]; then
+		not_ok "$testnum" "$single_case_name" "Expected exit code: $expected_rc, got: $rc"
+		continue
+	fi
+	for stream in out err; do
+		if [ -f "$single_case/$stream" ]; then
+			expected_stream=$single_case/$stream
+		else
+			expected_stream=/dev/null
+		fi
+		if ! cmp -s "$casetmp/$stream" "$expected_stream"; then
+			not_ok "$testnum" "$single_case_name" "Output mismatch in $stream"
+			diff -u "$expected_stream" "$casetmp/$stream" |
+			sed 's/^/# /'
+			continue 2
+		fi
+	done
 
-	if ! "$err"; then
-		ok "$testnum" "$single_case_name"
-	else
-		not_ok "$testnum" "$single_case_name" "$reason"
-	fi
+	ok "$testnum" "$single_case_name"
 done
 
 # vim: ft=sh
