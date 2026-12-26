@@ -68,9 +68,9 @@ for single_case do
 	single_case_name=${single_case##*/}
 	case $single_case_name in
 		*[!A-Za-z0-9_-]*)
+			bail_out "Test case '$single_case_name' contains invalid characters in its name"
 			;;
 		*)
-			bail_out "Test case '$single_case_name' contains invalid characters in its name"
 	esac
 
 	set -- "$@" "$single_case"
