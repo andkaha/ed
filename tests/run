@@ -5,11 +5,23 @@ set -u
 export LC_ALL=C
 
 ok () {
-	printf 'ok %d - %s\n' "$1" "$2"
+	reason=${3+:" # $3"}
+	printf 'ok %d - %s%s\n' "$1" "$2" "$reason"
 }
 
 not_ok () {
-	printf 'not ok %d - %s\n' "$1" "$2"
+	reason=${3+:" # $3"}
+	printf 'not ok %d - %s%s\n' "$1" "$2" "$reason"
+}
+
+skip () {
+	reason=${3+:" $3"}
+	ok "$1" "$2" "SKIP$reason"
+}
+
+todo () {
+	reason=${3+:" $3"}
+	not_ok "$1" "$2" "TODO$reason"
 }
 
 bail_out () {
@@ -94,19 +106,39 @@ printf '1..%d\n' "$#"
 
 testnum=0
 for single_case do
+	err=false
+
 	casetmp=$(mktemp -d "$tmpdir/XXXXXXX") || bail_out 'Failed to create temporary directory for test case'
 
 	testnum=$((testnum + 1))
 	(
 		cd "$casetmp" &&
 		"$exe" <"$single_case/cmds"
-	) >"$casetmp/stdout" 2>"$casetmp/stderr"
+	) >"$casetmp/out" 2>"$casetmp/err"
 	rc=$?
 
-	if [ "$rc" -eq 0 ]; then
+	if [ "$rc" -ne 0 ]; then
+		err=true
+		reason="Non-zero exit code: $rc"
+	else
+		for stream in out err; do
+			if [ -f "$single_case/$stream" ]; then
+				expected_stream=$single_case/$stream
+			else
+				expected_stream=/dev/null
+			fi
+			if ! cmp -s "$casetmp/$stream" "$expected_stream"; then
+				err=true
+				reason="Output mismatch in '$stream' stream"
+				break
+			fi
+		done
+	fi
+
+	if ! "$err"; then
 		ok "$testnum" "$single_case_name"
 	else
-		not_ok "$testnum" "$single_case_name"
+		not_ok "$testnum" "$single_case_name" "$reason"
 	fi
 done
 
