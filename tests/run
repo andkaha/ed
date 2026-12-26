@@ -2,7 +2,7 @@
 
 bail_out () {
 	printf 'Bail out! %s\n' "$*"
-	exit 1
+	exit 2
 }
 
 if [ "$#" -lt 2 ]; then
