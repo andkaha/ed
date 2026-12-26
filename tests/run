@@ -140,11 +140,11 @@ for single_case do
 			TODO)
 				todo=true
 				;;
-			[0-9]*)
-				expected_rc=$expected
+			*[!0-9]*)
+				bail_out "Invalid status file in test case '$single_case_name'"
 				;;
 			*)
-				bail_out "Invalid status file in test case '$single_case_name'"
+				expected_rc=${expected:-0}
 		esac
 	else
 		expected_rc=0
