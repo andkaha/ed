@@ -112,6 +112,7 @@ printf '1..%d\n' "$#"
 
 # Iterate over all selected test cases and run them.
 testnum=0
+failed=0
 for single_case do
 	testnum=$((testnum + 1))
 
@@ -158,6 +159,7 @@ for single_case do
 	if "$todo"; then
 		if [ "$rc" = 0 ]; then
 			todo_unexpected "$testnum" "$single_case_name" "$given_reason"
+			failed=$((failed + 1))
 		else
 			todo "$testnum" "$single_case_name" "$given_reason"
 		fi
@@ -165,6 +167,7 @@ for single_case do
 	fi
 	if [ "$rc" != "$expected_rc" ]; then
 		not_ok "$testnum" "$single_case_name" "Expected exit code: $expected_rc, got: $rc"
+		failed=$((failed + 1))
 		continue
 	fi
 	for stream in out err; do
@@ -175,13 +178,17 @@ for single_case do
 		fi
 		if ! cmp -s "$casetmp/$stream" "$expected_stream"; then
 			not_ok "$testnum" "$single_case_name" "Output mismatch in $stream"
-			diff -u "$expected_stream" "$casetmp/$stream" |
-			sed 's/^/# /'
+			diff -u "$expected_stream" "$casetmp/$stream" | sed 's/^/# /'
+			failed=$((failed + 1))
 			continue 2
 		fi
 	done
 
 	ok "$testnum" "$single_case_name"
 done
+
+if [ "$failed" -gt 0 ]; then
+	exit 1
+fi
 
 # vim: ft=sh
