@@ -2,6 +2,8 @@
 
 set -u
 
+export LC_ALL=C
+
 ok () {
 	printf 'ok %d - %s\n' "$1" "$2"
 }
