@@ -127,7 +127,8 @@ for single_case do
 	# 3. "TODO <reason>": mark the test case as TODO with the given reason.
 	#
 	# A SKIP means don't even run the test, and report it as skipped.
-	# A TODO means run the test, and expect non-zero exit code.
+	# A TODO means run the test, and expect non-zero exit code or
+	# a mismatch for one of the output streams.
 
 	if [ -f "$single_case/status" ]; then
 		IFS=' ' read -r expected given_reason <"$single_case/status"
