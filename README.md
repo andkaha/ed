@@ -20,3 +20,8 @@ usable code in this repository. My initial milestone will eventually
 result in a working, bare-bones, editor without regular expression
 support and a limited set of commands. That will also be the first
 release of this project.
+
+## Build Dependencies
+
+- A C99 compiler (Clang or GCC works well).
+- Meson and Ninja, for the build system.
