@@ -149,23 +149,19 @@ for single_case do
 		expected_rc=0
 	fi
 
-	casetmp=$(mktemp -d "$tmpdir/XXXXXXX") || bail_out 'Failed to create temporary directory for test case'
+	casedir=$(mktemp -d "$tmpdir/XXXXXXX") || bail_out 'Failed to create temporary directory for test case'
+	rundir=$(mktemp -d "$casedir/XXXXXXX") || bail_out 'Failed to create temporary run directory for test case'
 
 	(
-		cd "$casetmp" && "$exe" <"$single_case/cmds"
-	) >"$casetmp/out" 2>"$casetmp/err"
+		cd "$rundir" && "$exe" <"$single_case/cmds"
+	) >"$casedir/out" 2>"$casedir/err"
 	rc=$?
 
-	if "$todo"; then
-		if [ "$rc" = 0 ]; then
-			todo_unexpected "$testnum" "$single_case_name" "$given_reason"
-			failed=$((failed + 1))
-		else
-			todo "$testnum" "$single_case_name" "$given_reason"
-		fi
+	if "$todo" && [ "$rc" -ne 0 ]; then
+		todo "$testnum" "$single_case_name" "$given_reason"
 		continue
 	fi
-	if [ "$rc" != "$expected_rc" ]; then
+	if ! "$todo" && [ "$rc" != "$expected_rc" ]; then
 		not_ok "$testnum" "$single_case_name" "Expected exit code: $expected_rc, got: $rc"
 		failed=$((failed + 1))
 		continue
@@ -177,12 +173,21 @@ for single_case do
 			expected_stream=/dev/null
 		fi
 		if ! cmp -s "$casetmp/$stream" "$expected_stream"; then
+			if "$todo"; then
+				continue
+			fi
 			not_ok "$testnum" "$single_case_name" "Output mismatch in $stream"
 			diff -u "$expected_stream" "$casetmp/$stream" | sed 's/^/# /'
 			failed=$((failed + 1))
 			continue 2
 		fi
 	done
+
+	if "$todo"; then
+		todo_unexpected "$testnum" "$single_case_name" "$given_reason"
+		failed=$((failed + 1))
+		continue
+	fi
 
 	ok "$testnum" "$single_case_name"
 done
