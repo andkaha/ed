@@ -5,27 +5,27 @@ set -u
 export LC_ALL=C
 
 ok () {
-	reason=${3+:" # $3"}
+	reason=${3:+" # $3"}
 	printf 'ok %d - %s%s\n' "$1" "$2" "$reason"
 }
 
 not_ok () {
-	reason=${3+:" # $3"}
+	reason=${3:+" # $3"}
 	printf 'not ok %d - %s%s\n' "$1" "$2" "$reason"
 }
 
 skip () {
-	reason=${3+:" $3"}
+	reason=${3:+" $3"}
 	ok "$1" "$2" "SKIP$reason"
 }
 
 todo () {
-	reason=${3+:" $3"}
+	reason=${3:+" $3"}
 	not_ok "$1" "$2" "TODO$reason"
 }
 
 todo_unexpected () {
-	reason=${3+:" $3"}
+	reason=${3:+" $3"}
 	ok "$1" "$2" "TODO$reason (unexpected)"
 }
 
