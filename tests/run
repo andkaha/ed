@@ -44,7 +44,7 @@ esac
 if [ "$#" -eq 0 ]; then
 	set -- "$cases_dir"/*/
 	if [ "$1" = "$cases_dir/*/" ] || [ ! -d "$1" ]; then
-		bail_out 'No test cases found'
+		set --
 	fi
 fi
 
@@ -79,6 +79,8 @@ done
 tmpdir=$(mktemp -d)
 trap cleanup EXIT
 trap 'cleanup; exit 2' INT TERM
+
+printf '1..%d\n' "$#"
 
 for single_case do
 	casetmp=$(mktemp -d "$tmpdir/XXXXXXX")
