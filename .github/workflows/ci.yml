@@ -19,7 +19,7 @@ jobs:
     steps:
       - name: Install CI dependencies
         run: |
-          apk add --no-cache git meson
+          apk add --no-cache git meson build-base
       - name: Checkout code
         uses: actions/checkout@v7
       - name: Run meson build
