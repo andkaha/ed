@@ -20,31 +20,38 @@ jobs:
     container: alpine:3.25
 
     steps:
-      - name: Install CI dependencies
-        run: |
-          apk add --no-cache \
-            build-base \
-            clang-extra-tools \
-            git \
-            meson \
-            shellcheck
 
+      - name: Install Git
+        run: |
+          apk add --no-cache git
       - name: Checkout code
         uses: actions/checkout@v7
 
+      - name: Install Meson
+        run: |
+          apk add --no-cache meson
       - name: Run Meson format
         run: |
           meson format --check-diff --recursive
 
+      - name: Install clang-format
+        run: |
+          apk add --no-cache clang-extra-tools
       - name: Run clang-format
         run: |
           clang-format --dry-run --Werror src/*.c
 
+      - name: Install compiler dependencies
+        run: |
+          apk add --no-cache build-base
       - name: Run Meson build
         run: |
-          meson setup build &&
+          meson setup -D werror=true build &&
           meson compile -C build
 
+      - name: Install Shellcheck
+        run: |
+          apk add --no-cache shellcheck
       - name: Run Shellcheck
         run: |
           shellcheck tests/run-tests
