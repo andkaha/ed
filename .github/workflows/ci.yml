@@ -22,13 +22,20 @@ jobs:
     steps:
       - name: Install CI dependencies
         run: |
-          apk add --no-cache git meson build-base
+          apk add --no-cache \
+            git \
+            meson \
+            build-base \
+            shellcheck
       - name: Checkout code
         uses: actions/checkout@v7
-      - name: Run meson build
+      - name: Run Shellcheck
+        run: |
+          shellcheck tests/run-tests
+      - name: Run Meson build
         run: |
           meson setup build &&
           meson compile -C build
-      - name: Run meson tests
+      - name: Run Meson tests
         run: |
           meson test -C build
