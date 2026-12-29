@@ -117,6 +117,7 @@ testnum=0
 failed=0
 for single_case do
 	testnum=$((testnum + 1))
+	single_case_name=${single_case##*/}
 
 	todo=false
 	given_reason=
