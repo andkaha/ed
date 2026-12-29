@@ -51,7 +51,7 @@ jobs:
           apk add --no-cache clang-extra-tools
       - name: Run clang-format
         run: |
-          clang-format --dry-run --Werror src/*.c
+          clang-format --dry-run --Werror src/*.c src/*.h
 
       - name: Install compiler dependencies
         run: |
