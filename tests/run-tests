@@ -71,8 +71,8 @@ case $cases_dir in
 esac
 
 if [ "$#" -eq 0 ]; then
-	set -- "$cases_dir"/*/
-	if [ "$1" = "$cases_dir/*/" ] || [ ! -d "$1" ]; then
+	set -- "$cases_dir"/*/*/
+	if [ "$1" = "$cases_dir/*/*/" ] || [ ! -d "$1" ]; then
 		set --
 	fi
 fi
@@ -82,7 +82,7 @@ for single_case do
 
 	single_case=${single_case%/}
 	case $single_case in
-		"$cases_dir"/*)
+		"$cases_dir"/*/*)
 			;;
 		*)
 			single_case=$cases_dir/$single_case
@@ -94,9 +94,9 @@ for single_case do
 		bail_out "Test case '$single_case' does not contain 'cmds' file"
 	fi
 
-	single_case_name=${single_case##*/}
+	single_case_name=${single_case#$cases_dir/}
 	case $single_case_name in
-		*[!A-Za-z0-9_-]*)
+		*[!A-Za-z0-9_-/]*)
 			bail_out "Test case '$single_case_name' contains invalid characters in its name"
 			;;
 		*)
@@ -117,7 +117,7 @@ testnum=0
 failed=0
 for single_case do
 	testnum=$((testnum + 1))
-	single_case_name=${single_case##*/}
+	single_case_name=${single_case#$cases_dir/}
 
 	todo=false
 	given_reason=
