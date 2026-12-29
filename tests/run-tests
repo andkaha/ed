@@ -96,7 +96,7 @@ for single_case do
 
 	single_case_name=${single_case#"$cases_dir/"}
 	case $single_case_name in
-		*[!A-Za-z0-9_-/]*)
+		*[!A-Za-z0-9_/-]*)
 			bail_out "Test case '$single_case_name' contains invalid characters in its name"
 			;;
 		*)
