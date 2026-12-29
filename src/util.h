@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 
-void *check_malloc(void *p);
+void *check_alloc(void *p);
 
 void *xmalloc(size_t size);        // size may not be zero
 void *xmalloc_atomic(size_t size); // size may not be zero
