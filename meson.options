@@ -1,0 +1,6 @@
+option(
+    'leak_check',
+    type: 'boolean',
+    value: false,
+    description: 'Enable leak checking using Boehm-GC',
+)

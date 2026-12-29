@@ -26,5 +26,12 @@ warning_args = cc.get_supported_arguments(
 
 add_project_arguments(warning_args, language: 'c')
 
+ed_deps = []
+
+if get_option('leak_check')
+    ed_deps += dependency('bdw-gc')
+    add_project_arguments('-DENABLE_LEAK_CHECK', '-DGC_DEBUG', language: 'c')
+endif
+
 subdir('src')
 subdir('tests')
