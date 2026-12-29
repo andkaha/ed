@@ -16,6 +16,7 @@ main(int argc, char *argv[])
 	(void)argv;
 
 #if defined(ENABLE_LEAK_CHECK)
+	GC_set_find_leak(1);
 	GC_INIT();
 #endif
 
