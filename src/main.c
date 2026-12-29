@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h>
 
 #if defined(ENABLE_LEAK_CHECK)
 #include <gc.h>
@@ -16,6 +17,9 @@ main(int argc, char *argv[])
 	(void)argc;
 	(void)argv;
 
+	int rc;
+	int is_tty;
+
 	char *line = NULL;
 	size_t linesize = 0;
 	ssize_t linelen;
@@ -25,14 +29,22 @@ main(int argc, char *argv[])
 	GC_INIT();
 #endif
 
+	rc = EXIT_SUCCESS;
+	is_tty = isatty(STDIN_FILENO);
+
 	while ((linelen = getline(&line, &linesize, stdin)) != -1) {
 		puts("?");
+		if (!is_tty) {
+			/* Exit on first failure when not interactive. */
+			rc = EXIT_FAILURE; /* OpenBSD uses 2 */
+			break;
+		}
 	}
-	free(line); /* allocated in libc by getline() */
 	if (ferror(stdin)) {
 		perror("ed(main)");
-		return EXIT_FAILURE;
+		rc = EXIT_FAILURE;
 	}
+	free(line); /* Was allocated by getline() */
 
-	return EXIT_SUCCESS;
+	return rc;
 }
