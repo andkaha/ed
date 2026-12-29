@@ -22,9 +22,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        leak_check: [true, false]
+        leak_check:
+          - true
+          - false
+        compiler:
+          - gcc
+          - clang
 
-    name: "Build and Test (Leak Check: ${{ matrix.leak_check }})"
+    name: "build (leak_check=${{ matrix.leak_check }}, compiler=${{ matrix.compiler }})"
 
     steps:
 
@@ -56,6 +61,8 @@ jobs:
         run: |
           apk add --no-cache gc-dev
       - name: Run Meson build
+        env:
+          CC: ${{ matrix.compiler }}
         run: |
           meson setup -D werror=true -D leak_check=${{ matrix.leak_check }} build
           meson compile -C build
