@@ -19,6 +19,11 @@ jobs:
     runs-on: ubuntu-latest
     container: alpine:3.25
 
+    strategy:
+      fail-fast: false
+      matrix:
+        leak_check: [true, false]
+
     steps:
 
       - name: Install Git
@@ -45,13 +50,9 @@ jobs:
         run: |
           apk add --no-cache build-base gc-dev
       - name: Run Meson build
-        strategy:
-          fail-fast: false
-          matrix:
-            leak_check: [true, false]
-          run: |
-            meson setup -D werror=true -D leak_check=${{ matrix.leak_check }} build
-            meson compile -C build
+        run: |
+          meson setup -D werror=true -D leak_check=${{ matrix.leak_check }} build
+          meson compile -C build
 
       - name: Install Shellcheck
         run: |
