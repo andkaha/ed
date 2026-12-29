@@ -24,6 +24,8 @@ jobs:
       matrix:
         leak_check: [true, false]
 
+    name: Build and Test (Leak Check: ${{ matrix.leak_check }})
+
     steps:
 
       - name: Install Git
@@ -48,7 +50,11 @@ jobs:
 
       - name: Install compiler dependencies
         run: |
-          apk add --no-cache build-base gc-dev
+          apk add --no-cache build-base
+      - name: Install Boehm GC
+        if: matrix.leak_check
+        run: |
+          apk add --no-cache gc-dev
       - name: Run Meson build
         run: |
           meson setup -D werror=true -D leak_check=${{ matrix.leak_check }} build
