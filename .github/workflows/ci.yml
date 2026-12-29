@@ -43,10 +43,14 @@ jobs:
 
       - name: Install compiler dependencies
         run: |
-          apk add --no-cache build-base
+          apk add --no-cache build-base gc-dev
       - name: Run Meson build
+        strategy:
+          fail-fast: false
+          matrix:
+            leak_check: [true, false]
         run: |
-          meson setup -D werror=true build &&
+          meson setup -D werror=true -D leak_check=${{ matrix.leak_check }} build
           meson compile -C build
 
       - name: Install Shellcheck
