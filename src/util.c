@@ -6,7 +6,6 @@
 
 #include "util.h"
 
-
 /*
  * Memory allocation wrappers.
  */
