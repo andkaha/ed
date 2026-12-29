@@ -3,6 +3,11 @@
 
 #include "util.h"
 
+
+/*
+ * Memory allocation wrappers.
+ */
+
 void *
 check_alloc(void *p)
 {
@@ -13,6 +18,8 @@ check_alloc(void *p)
 
 	return p;
 }
+
+#if !defined(ENABLE_LEAK_CHECK)
 
 void *
 xmalloc(size_t size)
@@ -37,3 +44,5 @@ xrealloc(void *p, size_t size)
 {
 	return check_alloc(realloc(p, size));
 }
+
+#endif /* !defined(ENABLE_LEAK_CHECK) */
