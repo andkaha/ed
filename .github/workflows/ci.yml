@@ -24,7 +24,7 @@ jobs:
       matrix:
         leak_check: [true, false]
 
-    name: Build and Test (Leak Check: ${{ matrix.leak_check }})
+    name: "Build and Test (Leak Check: ${{ matrix.leak_check }})"
 
     steps:
 
