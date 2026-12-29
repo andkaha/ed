@@ -49,9 +49,9 @@ jobs:
           fail-fast: false
           matrix:
             leak_check: [true, false]
-        run: |
-          meson setup -D werror=true -D leak_check=${{ matrix.leak_check }} build
-          meson compile -C build
+          run: |
+            meson setup -D werror=true -D leak_check=${{ matrix.leak_check }} build
+            meson compile -C build
 
       - name: Install Shellcheck
         run: |
