@@ -26,7 +26,9 @@ parse_dispatch(const char *line)
 	if (*line == '\0')
 		rc = CMD_ERR; /* Empty line. */
 	else if (*(line + 1) != '\0')
-		rc = CMD_ERR; /* Trailing chararcters. */
+		/* POSIX does not say what to do here. */
+		/* Both OpenBSD and GNU treat this as an error. */
+		rc = CMD_ERR; /* Trailing characters. */
 	else if ((cmd = cmd_lookup(*line)) == NULL)
 		rc = CMD_ERR; /* Unknown command. */
 	else
