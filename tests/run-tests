@@ -143,7 +143,7 @@ for single_case do
 			TODO)
 				todo=true
 				;;
-			*[!0-9]*)
+			*[!0-9!]*)
 				bail_out "Invalid status file in test case '$single_case_name'"
 				;;
 			*)
@@ -164,11 +164,19 @@ for single_case do
 	if "$todo" && [ "$rc" -ne 0 ]; then
 		todo "$testnum" "$single_case_name" "$given_reason"
 		continue
-	fi
-	if ! "$todo" && [ "$rc" != "$expected_rc" ]; then
-		not_ok "$testnum" "$single_case_name" "Expected exit code: $expected_rc, got: $rc"
-		failed=$((failed + 1))
-		continue
+	elif ! "$todo"; then
+                # If expected_rc is "!", then any exit code >0 is
+                # expected.  If expected_rc is a number, then the exit
+                # code must match that number.
+		if [ "$expected_rc" = "!" ] && [ "$rc" -le 0 ]; then
+			not_ok "$testnum" "$single_case_name" "Expected exit code: >0, got: $rc"
+			failed=$((failed + 1))
+			continue
+		elif [ "$expected_rc" != "!" ] && [ "$rc" -ne "$expected_rc" ]; then
+			not_ok "$testnum" "$single_case_name" "Expected exit code: $expected_rc, got: $rc"
+			failed=$((failed + 1))
+			continue
+		fi
 	fi
 	for stream in out err; do
 		if [ -f "$single_case/$stream" ]; then
