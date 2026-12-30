@@ -5,12 +5,14 @@
 
 #include "cmd.h"
 
-static const struct cmd cmdtab[] = {{'H', cmd_help_mode},
-                                    {'P', cmd_prompt_mode},
-                                    {'Q', cmd_quit_nocheck},
-                                    {'h', cmd_help},
-                                    {'q', cmd_quit},
-                                    {'\0', NULL}};
+static const struct cmd cmdtab[] = {
+    {'H', cmd_help_mode},
+    {'P', cmd_prompt_mode},
+    {'Q', cmd_quit_nocheck},
+    {'h', cmd_help},
+    {'q', cmd_quit},
+    {'\0', NULL},
+};
 
 const struct cmd *
 cmd_lookup(const char name)
