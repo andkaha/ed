@@ -146,16 +146,11 @@ for single_case do
 				todo=true
 				;;
 			SIG*)
-				signal_rc=$(kill -l "${expected#SIG}" 2>/dev/null)
-				if [ -z "$signal_rc" ]; then
-					bail_out "Invalid signal name '$expected' in test case '$single_case_name'"
-				fi
-				expected_rc=$((128 + signal_rc))
+				expected_rc=$expected
 				;;
 			">0")
-				expected_rc=">0"
+				expected_rc=$expected
 				;;
-				
 			*[!0-9]*)
 				bail_out "Invalid status file in test case '$single_case_name'"
 				;;
@@ -170,19 +165,40 @@ for single_case do
 	rundir=$(mktemp -d "$casedir/XXXXXXX") || bail_out 'Failed to create temporary run directory for test case'
 
 	(
-		cd "$rundir" && "$exe" <"$single_case/cmds"
+		cd "$rundir" && exec "$exe" <"$single_case/cmds"
 	) >"$casedir/out" 2>"$casedir/err"
 	rc=$?
 
-	if "$todo" && [ "$rc" -ne 0 ]; then
-		todo "$testnum" "$single_case_name" "$given_reason"
-		continue
-	elif ! "$todo"; then
-		if [ "$expected_rc" = ">0" ] && [ "$rc" -le 0 ]; then
-			not_ok "$testnum" "$single_case_name" "Expected exit code: >0, got: $rc"
-			failed=$((failed + 1))
+	if "$todo"; then
+		if [ "$rc" -ne 0 ]; then
+			todo "$testnum" "$single_case_name" "$given_reason"
 			continue
-		elif [ "$expected_rc" != ">0" ] && [ "$rc" -ne "$expected_rc" ]; then
+		fi
+	else
+		if [ "$expected_rc" = ">0" ]; then
+			if [ "$rc" -le 0 ]; then
+				not_ok "$testnum" "$single_case_name" "Expected exit code: >0, got: $rc"
+				failed=$((failed + 1))
+				continue
+			fi
+			if [ "$rc" -ge 128 ]; then
+				signal_name=$(kill -l "$rc" 2>/dev/null)
+				not_ok "$testnum" "$single_case_name" "Expected exit code: >0, got: $rc (signal: SIG$signal_name)"
+				failed=$((failed + 1))
+				continue
+			fi
+		elif [ "$rc" != "$expected_rc" ]; then
+			# Signal?
+			# Get signal name from $rc and compare.
+			case $expected_rc in
+				SIG*)
+					signal_name=$(kill -l "$rc" 2>/dev/null)
+					if [ "$signal_name" != "${expected_rc#SIG}" ]; then
+						not_ok "$testnum" "$single_case_name" "Expected signal: $expected_rc, got: $rc (signal: SIG$signal_name)"
+						failed=$((failed + 1))
+						continue
+					fi
+			esac
 			not_ok "$testnum" "$single_case_name" "Expected exit code: $expected_rc, got: $rc"
 			failed=$((failed + 1))
 			continue
