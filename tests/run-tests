@@ -123,11 +123,13 @@ for single_case do
 	given_reason=
 
 	# Read status file, if it exists.
-	# Four types of status files are supported:
+	# Six types of status files are supported:
 	# 0. Nonexistent status file: expected exit code is 0.
 	# 1. A single number: expected exit code is that number.
-	# 2. "SKIP <reason>": skip the test case with the given reason.
-	# 3. "TODO <reason>": mark the test case as TODO with the given reason.
+	# 2. ">0": expected exit code is >0.
+	# 3. A signal name on the form "SIGname" (e.g., SIGINT).
+	# 4. "SKIP <reason>": skip the test case with the given reason.
+	# 5. "TODO <reason>": mark the test case as TODO with the given reason.
 	#
 	# A SKIP means don't even run the test, and report it as skipped.
 	# A TODO means run the test, and expect non-zero exit code or
@@ -143,7 +145,18 @@ for single_case do
 			TODO)
 				todo=true
 				;;
-			*[!0-9!]*)
+			SIG*)
+				signal_rc=$(kill -l "${expected#SIG}" 2>/dev/null)
+				if [ -z "$signal_rc" ]; then
+					bail_out "Invalid signal name '$expected' in test case '$single_case_name'"
+				fi
+				expected_rc=$((128 + signal_rc))
+				;;
+			">0")
+				expected_rc=">0"
+				;;
+				
+			*[!0-9]*)
 				bail_out "Invalid status file in test case '$single_case_name'"
 				;;
 			*)
@@ -165,14 +178,11 @@ for single_case do
 		todo "$testnum" "$single_case_name" "$given_reason"
 		continue
 	elif ! "$todo"; then
-		# If expected_rc is "!", then any exit code >0 is
-		# expected.  If expected_rc is a number, then the exit
-		# code must match that number.
-		if [ "$expected_rc" = "!" ] && [ "$rc" -le 0 ]; then
+		if [ "$expected_rc" = ">0" ] && [ "$rc" -le 0 ]; then
 			not_ok "$testnum" "$single_case_name" "Expected exit code: >0, got: $rc"
 			failed=$((failed + 1))
 			continue
-		elif [ "$expected_rc" != "!" ] && [ "$rc" -ne "$expected_rc" ]; then
+		elif [ "$expected_rc" != ">0" ] && [ "$rc" -ne "$expected_rc" ]; then
 			not_ok "$testnum" "$single_case_name" "Expected exit code: $expected_rc, got: $rc"
 			failed=$((failed + 1))
 			continue
