@@ -22,7 +22,7 @@ parse_dispatch(const char *line)
 	const struct cmd *cmd;
 
 	/* Skip leading spaces and tabs. */
-	while (*line != '\0' && isblank(*line))
+	while (*line != '\0' && isblank((unsigned char)*line))
 		line++;
 
 	if (*line == '\0') {
@@ -80,17 +80,15 @@ main(int argc, char *argv[])
 			break;
 
 		puts("?"); /* Everything is an error. */
+
+		/* OpenBSD uses 2 here, while GNU uses 1. */
 		rc = EXIT_FAILURE;
 		if (help_mode_enabled())
 			cmd_help();
 
-		if (!is_tty) {
+		if (!is_tty)
 			/* Exit on first failure when not interactive. */
-
-			/* OpenBSD uses 2 here. */
-			/* GNU uses 1 here. */
 			break;
-		}
 
 		/* Flush input as per POSIX. */
 		/* Neither OpenBSD nor GNU does this. */

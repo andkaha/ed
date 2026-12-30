@@ -10,7 +10,7 @@
 enum cmdrc
 cmd_help(void)
 {
-	char *message = NULL;
+	const char *message = NULL;
 
 	enum error last_error = get_last_error();
 
