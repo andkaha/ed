@@ -3,16 +3,16 @@
 
 #include "error.h"
 
-static enum error last_error = NO_ERROR;
+static enum error the_error = NO_ERROR;
 
 void
-set_last_error(enum error err)
+set_error(enum error err)
 {
-	last_error = err;
+	the_error = err;
 }
 
 enum error
-get_last_error(void)
+get_error(void)
 {
-	return last_error;
+	return the_error;
 }

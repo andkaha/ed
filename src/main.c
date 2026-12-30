@@ -27,15 +27,15 @@ parse_dispatch(const char *line)
 
 	if (*line == '\0') {
 		rc = CMD_ERR; /* Empty line. */
-		set_last_error(UNKNOWN_COMMAND);
+		set_error(UNKNOWN_COMMAND);
 	} else if ((cmd = cmd_lookup(*line)) == NULL) {
 		rc = CMD_ERR; /* Unknown command. */
-		set_last_error(UNKNOWN_COMMAND);
+		set_error(UNKNOWN_COMMAND);
 	} else if (*(line + 1) != '\0') {
 		/* POSIX does not say what to do here. */
 		/* Both OpenBSD and GNU treat this as an error. */
 		rc = CMD_ERR; /* Trailing characters. */
-		set_last_error(TRAILING_CHARACTERS);
+		set_error(TRAILING_CHARACTERS);
 	} else
 		rc = cmd->func();
 

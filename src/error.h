@@ -10,7 +10,7 @@ enum error {
 	TRAILING_CHARACTERS,
 };
 
-void set_last_error(enum error err);
-enum error get_last_error(void);
+void set_error(enum error err);
+enum error get_error(void);
 
 #endif /* ERROR_H */

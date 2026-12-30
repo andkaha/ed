@@ -12,9 +12,9 @@ cmd_help(void)
 {
 	const char *message = NULL;
 
-	enum error last_error = get_last_error();
+	enum error err = get_error();
 
-	switch (last_error) {
+	switch (err) {
 	case NO_ERROR:
 		break;
 	case UNKNOWN_COMMAND:
