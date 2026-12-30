@@ -73,7 +73,7 @@ esac
 if [ "$#" -eq 0 ]; then
 	set -- "$cases_dir"/*/*/
 	if [ "$1" = "$cases_dir/*/*/" ] || [ ! -d "$1" ]; then
-		set --
+		bail_out 'No test cases found in the test cases directory'
 	fi
 fi
 
