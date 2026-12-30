@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Matti Andreas Kähäri <matti.kahari@pm.me>
 // SPDX-License-Identifier: ISC
 
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <termios.h>
@@ -21,7 +22,7 @@ parse_dispatch(const char *line)
 	const struct cmd *cmd;
 
 	/* Skip leading spaces and tabs. */
-	while (*line != '\0' && (*line == ' ' || *line == '\t'))
+	while (*line != '\0' && isblank(*line))
 		line++;
 
 	if (*line == '\0') {
