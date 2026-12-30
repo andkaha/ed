@@ -122,6 +122,16 @@ for single_case do
 	todo=false
 	given_reason=
 
+
+	# Read args file, if it exists.
+	# Each line in the args file is treated as a separate argument.
+	set --
+	if [ -f "$single_case/args" ]; then
+		while IFS= read -r arg || [ -n "$arg" ]; do
+			set -- "$@" "$arg"
+		done <"$single_case/args"
+	fi
+
 	# Read status file, if it exists.
 	# Six types of status files are supported:
 	# 0. Nonexistent status file: expected exit code is 0.
@@ -165,7 +175,7 @@ for single_case do
 	rundir=$(mktemp -d "$casedir/XXXXXXX") || bail_out 'Failed to create temporary run directory for test case'
 
 	(
-		cd "$rundir" && exec "$exe" <"$single_case/cmds"
+		cd "$rundir" && exec "$exe" "$@" <"$single_case/cmds"
 	) >"$casedir/out" 2>"$casedir/err"
 	rc=$?
 
