@@ -32,4 +32,4 @@ void *xrealloc(void *p, size_t size); /* size may not be zero */
 
 #endif /* !defined(ENABLE_LEAK_CHECK) */
 
-#endif
+#endif /* UTIL_H */

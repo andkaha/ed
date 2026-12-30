@@ -10,7 +10,30 @@
 #include <gc.h>
 #endif
 
+#include "cmd.h"
 #include "util.h"
+
+static enum cmdrc
+parse_dispatch(const char *line)
+{
+	enum cmdrc rc;
+	const struct cmd *cmd;
+
+	/* Skip leading spaces and tabs. */
+	while (*line != '\0' && (*line == ' ' || *line == '\t'))
+		line++;
+
+	if (*line == '\0')
+		rc = CMD_ERR; /* Empty line. */
+	else if (*(line + 1) != '\0')
+		rc = CMD_ERR; /* Trailing chararcters. */
+	else if ((cmd = cmd_lookup(*line)) == NULL)
+		rc = CMD_ERR; /* Unknown command. */
+	else
+		rc = cmd->func();
+
+	return rc;
+}
 
 int
 main(int argc, char *argv[])
@@ -34,6 +57,21 @@ main(int argc, char *argv[])
 	is_tty = isatty(STDIN_FILENO);
 
 	while ((linelen = getline(&line, &linesize, stdin)) != -1) {
+		enum cmdrc cmdrc;
+
+#if defined(ENABLE_LEAK_CHECK)
+		GC_gcollect();
+#endif
+
+		/* Remove trailing newline. */
+		if (linelen > 0 && line[linelen - 1] == '\n')
+			line[--linelen] = '\0';
+
+		if ((cmdrc = parse_dispatch(line)) == CMD_OK)
+			continue;
+		else if (cmdrc == CMD_EXIT)
+			break;
+
 		puts("?"); /* Everything is an error. */
 
 		if (!is_tty) {
