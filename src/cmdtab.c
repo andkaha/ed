@@ -5,10 +5,11 @@
 
 #include "cmd.h"
 
-static const struct cmd cmdtab[] = {{'h', cmd_help},
-                                    {'H', cmd_help_mode},
-                                    {'q', cmd_quit},
+static const struct cmd cmdtab[] = {{'H', cmd_help_mode},
+                                    {'P', cmd_prompt},
                                     {'Q', cmd_quit_nocheck},
+                                    {'h', cmd_help},
+                                    {'q', cmd_quit},
                                     {'\0', NULL}};
 
 const struct cmd *

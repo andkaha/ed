@@ -45,15 +45,14 @@ parse_dispatch(const char *line)
 int
 main(int argc, char *argv[])
 {
-	(void)argc;
-	(void)argv;
-
 	int rc;
 	int is_tty;
 
 	char *line = NULL;
 	size_t linesize = 0;
 	ssize_t linelen;
+
+	char ch;
 
 #if defined(ENABLE_LEAK_CHECK)
 	GC_set_find_leak(1);
@@ -63,6 +62,29 @@ main(int argc, char *argv[])
 	rc = EXIT_SUCCESS;
 	is_tty = isatty(STDIN_FILENO);
 
+	/* Command line parsing. */
+	while ((ch = getopt(argc, argv, ":ps")) != -1) {
+		switch (ch) {
+		case 'p':
+			set_prompt(optarg);
+			break;
+		case 's':
+			set_silent_mode();
+			break;
+		default:
+			fprintf(
+			    stderr,
+			    "Usage: %s [-p string] [-s] [file]\n",
+			    argv[0]);
+			return EXIT_FAILURE;
+		}
+	}
+	argc -= optind;
+	argv += optind;
+
+	/*
+	 * MAIN LOOP.
+	 */
 	while ((linelen = getline(&line, &linesize, stdin)) != -1) {
 		enum cmdrc cmdrc;
 
