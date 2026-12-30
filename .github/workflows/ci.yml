@@ -1,0 +1,82 @@
+name: CI
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches:
+      - develop
+  pull_request:
+    branches:
+      - develop
+      - main
+
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: alpine:3.25
+
+    strategy:
+      fail-fast: false
+      matrix:
+        leak_check:
+          - true
+          - false
+        compiler:
+          - gcc
+          - clang
+
+    name: "build (leak_check=${{ matrix.leak_check }}, compiler=${{ matrix.compiler }})"
+
+    steps:
+
+      - name: Install Git
+        run: |
+          apk add --no-cache git
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install Meson
+        run: |
+          apk add --no-cache meson
+      - name: Run Meson format
+        run: |
+          meson format --check-diff --recursive
+
+      - name: Install clang-format
+        run: |
+          apk add --no-cache clang-extra-tools
+      - name: Run clang-format
+        run: |
+          clang-format --dry-run --Werror src/*.c src/*.h
+
+      - name: Install compiler dependencies and mandoc
+        run: |
+          apk add --no-cache build-base mandoc
+      - name: Install Boehm GC
+        if: matrix.leak_check
+        run: |
+          apk add --no-cache gc-dev
+      - name: Run Meson build
+        env:
+          CC: ${{ matrix.compiler }}
+        run: |
+          meson setup --fatal-meson-warnings \
+            -D werror=true \
+            -D leak_check=${{ matrix.leak_check }} \
+            build
+          meson compile -C build
+
+      - name: Install Shellcheck
+        run: |
+          apk add --no-cache shellcheck
+      - name: Run Shellcheck
+        run: |
+          shellcheck tests/run-tests
+
+      - name: Run Meson tests
+        run: |
+          meson test -C build -v

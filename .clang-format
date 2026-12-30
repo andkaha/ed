@@ -1,0 +1,22 @@
+BasedOnStyle: LLVM
+
+# Indentation
+IndentWidth: 8
+UseTab: ForIndentation
+
+# Braces
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterFunction: true
+
+# Functions
+BreakAfterReturnType: AllDefinitions
+BinPackParameters: false
+BinPackArguments: false
+BreakAfterOpenBracketFunction: true
+
+# Control structures
+IndentCaseLabels: false
+
+# General
+SortIncludes: Never
