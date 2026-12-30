@@ -16,7 +16,7 @@ enum cmdrc cmd_help_mode(void);
 enum cmdrc cmd_quit(void);
 enum cmdrc cmd_quit_nocheck(void);
 
-bool help_mode_enabled(void);	/* cmd_help_mode.c */
+bool help_mode_enabled(void); /* cmd_help_mode.c */
 
 /* Command table entry structure. */
 struct cmd {
