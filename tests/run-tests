@@ -175,34 +175,35 @@ for single_case do
 			continue
 		fi
 	else
-		if [ "$expected_rc" = ">0" ]; then
-			if [ "$rc" -le 0 ]; then
-				not_ok "$testnum" "$single_case_name" "Expected exit code: >0, got: $rc"
-				failed=$((failed + 1))
-				continue
-			fi
-			if [ "$rc" -ge 128 ]; then
-				signal_name=$(kill -l "$rc" 2>/dev/null)
-				not_ok "$testnum" "$single_case_name" "Expected exit code: >0, got: $rc (signal: SIG$signal_name)"
-				failed=$((failed + 1))
-				continue
-			fi
-		elif [ "$rc" != "$expected_rc" ]; then
-			# Signal?
-			# Get signal name from $rc and compare.
-			case $expected_rc in
-				SIG*)
+		case $expected_rc in
+			'>0')
+				if [ "$rc" -le 0 ]; then
+					not_ok "$testnum" "$single_case_name" "Expected exit code: >0, got: $rc"
+					failed=$((failed + 1))
+					continue
+				fi
+				if [ "$rc" -ge 128 ]; then
 					signal_name=$(kill -l "$rc" 2>/dev/null)
-					if [ "$signal_name" != "${expected_rc#SIG}" ]; then
-						not_ok "$testnum" "$single_case_name" "Expected signal: $expected_rc, got: $rc (signal: SIG$signal_name)"
-						failed=$((failed + 1))
-						continue
-					fi
-			esac
-			not_ok "$testnum" "$single_case_name" "Expected exit code: $expected_rc, got: $rc"
-			failed=$((failed + 1))
-			continue
-		fi
+					not_ok "$testnum" "$single_case_name" "Expected exit code: >0, got: $rc (signal: SIG$signal_name)"
+					failed=$((failed + 1))
+					continue
+				fi
+				;;
+			SIG*)
+				signal_name=SIG$(kill -l "$rc" 2>/dev/null)
+				if [ "$signal_name" != "$expected_rc" ]; then
+					not_ok "$testnum" "$single_case_name" "Expected signal: $expected_rc, got: $rc (signal: $signal_name)"
+					failed=$((failed + 1))
+					continue
+				fi
+				;;
+			*)
+				if [ "$rc" != "$expected_rc" ]; then
+					not_ok "$testnum" "$single_case_name" "Expected exit code: $expected_rc, got: $rc"
+					failed=$((failed + 1))
+					continue
+				fi
+		esac
 	fi
 	for stream in out err; do
 		if [ -f "$single_case/$stream" ]; then
