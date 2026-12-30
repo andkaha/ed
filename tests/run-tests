@@ -199,7 +199,12 @@ for single_case do
 				;;
 			*)
 				if [ "$rc" != "$expected_rc" ]; then
-					not_ok "$testnum" "$single_case_name" "Expected exit code: $expected_rc, got: $rc"
+					if [ "$rc" -ge 128 ]; then
+						signal_name=$(kill -l "$rc" 2>/dev/null)
+						not_ok "$testnum" "$single_case_name" "Expected exit code: $expected_rc, got: $rc (signal: SIG$signal_name)"
+					else
+						not_ok "$testnum" "$single_case_name" "Expected exit code: $expected_rc, got: $rc"
+					fi
 					failed=$((failed + 1))
 					continue
 				fi
