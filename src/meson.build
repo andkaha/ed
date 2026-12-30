@@ -8,6 +8,7 @@ exe = executable(
     'cmdtab.c',
     'error.c',
     'main.c',
+    'state.c',
     'util.c',
     dependencies: ed_deps,
     install: true,

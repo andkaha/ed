@@ -13,6 +13,7 @@
 
 #include "cmd.h"
 #include "error.h"
+#include "state.h"
 #include "util.h"
 
 static enum cmdrc
@@ -53,7 +54,6 @@ main(int argc, char *argv[])
 	ssize_t linelen;
 
 	int ch;
-	bool popt = false;
 
 #if defined(ENABLE_LEAK_CHECK)
 	GC_set_find_leak(1);
@@ -68,10 +68,10 @@ main(int argc, char *argv[])
 		switch (ch) {
 		case 'p':
 			set_prompt(optarg);
-			popt = true;
+			set_prompt_mode(true);
 			break;
 		case 's':
-			// TODO: set_silent_mode();
+			set_silent_mode();
 			break;
 		default:
 			fprintf(
@@ -84,9 +84,6 @@ main(int argc, char *argv[])
 	argc -= optind;
 	argv += optind;
 
-	if (popt)
-		cmd_prompt_mode();
-
 	/*
 	 * MAIN LOOP.
 	 */
@@ -97,7 +94,7 @@ main(int argc, char *argv[])
 		GC_gcollect();
 #endif
 
-		if (prompt_mode_enabled()) {
+		if (get_prompt_mode()) {
 			fputs(get_prompt(), stdout);
 			fflush(stdout);
 		}
@@ -117,7 +114,7 @@ main(int argc, char *argv[])
 
 		/* OpenBSD uses 2 here, while GNU uses 1. */
 		rc = EXIT_FAILURE;
-		if (help_mode_enabled())
+		if (get_help_mode())
 			cmd_help();
 
 		if (!is_tty)
