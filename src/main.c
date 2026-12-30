@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <termios.h>
 #include <unistd.h>
 
 #if defined(ENABLE_LEAK_CHECK)
@@ -33,12 +34,20 @@ main(int argc, char *argv[])
 	is_tty = isatty(STDIN_FILENO);
 
 	while ((linelen = getline(&line, &linesize, stdin)) != -1) {
-		puts("?");
+		puts("?"); /* Everything is an error. */
+
 		if (!is_tty) {
 			/* Exit on first failure when not interactive. */
-			rc = EXIT_FAILURE; /* OpenBSD uses 2 */
+
+			/* OpenBSD uses 2 here. */
+			/* GNU uses 1 here. */
+			rc = EXIT_FAILURE;
 			break;
 		}
+
+		/* Flush input as per POSIX. */
+		/* Neither OpenBSD nor GNU does this. */
+		tcflush(STDIN_FILENO, TCIFLUSH);
 	}
 	if (ferror(stdin)) {
 		perror("ed(main)");
