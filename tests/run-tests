@@ -190,6 +190,11 @@ for single_case do
 				fi
 				;;
 			SIG*)
+				if [ "$rc" -lt 128 ]; then
+					not_ok "$testnum" "$single_case_name" "Expected signal: $expected_rc, got: $rc"
+					failed=$((failed + 1))
+					continue
+				fi
 				signal_name=SIG$(kill -l "$rc" 2>/dev/null)
 				if [ "$signal_name" != "$expected_rc" ]; then
 					not_ok "$testnum" "$single_case_name" "Expected signal: $expected_rc, got: $rc (signal: $signal_name)"
