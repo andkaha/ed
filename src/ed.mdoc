@@ -71,24 +71,24 @@ attached to a terminal.
 The editor outputs a question mark upon encountering an error.
 The following are short generic descriptions of each of the possible
 additional diagnostic messages that a user may see if
-.Qq "help mode"
+.Dq "help mode"
 is enabled with the
 .Ic H
 command, or if the
 .Ic h
 command is used to describe the most recent error.
 .Bl -tag -width Ds
-.It Qq "unknown command"
+.It Dq "unknown command"
 A command that was not recognised was given.
 This currently includes an empty command.
-.It Qq "trailing characters"
+.It Dq "trailing characters"
 A command was given, followed by extra characters after the command
 name.
 .El
 .\" For sections 1, 4, 6, 7, 8, and 9 printf/stderr messages only.
 .Sh STANDARDS
-This implementation of ed aims to follow the
-.St -p1003.1-2024
+This implementation of ed aims to follow the IEEE Std 1003.1-2024
+.Dq ( POSIX.1 )
 standard, but is as of yet not fully implemented.
 Where POSIX is ambiguous, or where it does not prescribe a particular
 behaviour, we have drawn inspiration from the
