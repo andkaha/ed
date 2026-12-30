@@ -63,13 +63,14 @@ main(int argc, char *argv[])
 	is_tty = isatty(STDIN_FILENO);
 
 	/* Command line parsing. */
-	while ((ch = getopt(argc, argv, ":ps")) != -1) {
+	while ((ch = getopt(argc, argv, "p:s")) != -1) {
 		switch (ch) {
 		case 'p':
 			set_prompt(optarg);
+			cmd_prompt_mode();
 			break;
 		case 's':
-			set_silent_mode();
+			// TODO: set_silent_mode();
 			break;
 		default:
 			fprintf(
@@ -85,12 +86,19 @@ main(int argc, char *argv[])
 	/*
 	 * MAIN LOOP.
 	 */
-	while ((linelen = getline(&line, &linesize, stdin)) != -1) {
+	while (1) {
 		enum cmdrc cmdrc;
 
 #if defined(ENABLE_LEAK_CHECK)
 		GC_gcollect();
 #endif
+
+		if (prompt_mode_enabled()) {
+			fputs(get_prompt(), stdout);
+			fflush(stdout);
+		}
+		if ((linelen = getline(&line, &linesize, stdin)) == -1)
+			break;
 
 		/* Remove trailing newline. */
 		if (linelen > 0 && line[linelen - 1] == '\n')
