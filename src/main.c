@@ -11,6 +11,7 @@
 #endif
 
 #include "cmd.h"
+#include "error.h"
 #include "util.h"
 
 static enum cmdrc
@@ -23,15 +24,18 @@ parse_dispatch(const char *line)
 	while (*line != '\0' && (*line == ' ' || *line == '\t'))
 		line++;
 
-	if (*line == '\0')
+	if (*line == '\0') {
 		rc = CMD_ERR; /* Empty line. */
-	else if (*(line + 1) != '\0')
+		set_last_error(UNKNOWN_COMMAND);
+	} else if ((cmd = cmd_lookup(*line)) == NULL) {
+		rc = CMD_ERR; /* Unknown command. */
+		set_last_error(UNKNOWN_COMMAND);
+	} else if (*(line + 1) != '\0') {
 		/* POSIX does not say what to do here. */
 		/* Both OpenBSD and GNU treat this as an error. */
 		rc = CMD_ERR; /* Trailing characters. */
-	else if ((cmd = cmd_lookup(*line)) == NULL)
-		rc = CMD_ERR; /* Unknown command. */
-	else
+		set_last_error(TRAILING_CHARACTERS);
+	} else
 		rc = cmd->func();
 
 	return rc;
@@ -75,13 +79,13 @@ main(int argc, char *argv[])
 			break;
 
 		puts("?"); /* Everything is an error. */
+		rc = EXIT_FAILURE;
 
 		if (!is_tty) {
 			/* Exit on first failure when not interactive. */
 
 			/* OpenBSD uses 2 here. */
 			/* GNU uses 1 here. */
-			rc = EXIT_FAILURE;
 			break;
 		}
 

@@ -9,6 +9,8 @@ enum cmdrc { CMD_EXIT = -1, CMD_OK, CMD_ERR };
 
 /* Command function prototypes. */
 
+enum cmdrc cmd_help(void);
+enum cmdrc cmd_help_mode(void);
 enum cmdrc cmd_quit(void);
 enum cmdrc cmd_quit_nocheck(void);
 
