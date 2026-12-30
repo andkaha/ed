@@ -80,6 +80,8 @@ main(int argc, char *argv[])
 
 		puts("?"); /* Everything is an error. */
 		rc = EXIT_FAILURE;
+		if (help_mode_enabled())
+			cmd_help();
 
 		if (!is_tty) {
 			/* Exit on first failure when not interactive. */
