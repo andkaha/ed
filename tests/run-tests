@@ -165,9 +165,9 @@ for single_case do
 		todo "$testnum" "$single_case_name" "$given_reason"
 		continue
 	elif ! "$todo"; then
-                # If expected_rc is "!", then any exit code >0 is
-                # expected.  If expected_rc is a number, then the exit
-                # code must match that number.
+		# If expected_rc is "!", then any exit code >0 is
+		# expected.  If expected_rc is a number, then the exit
+		# code must match that number.
 		if [ "$expected_rc" = "!" ] && [ "$rc" -le 0 ]; then
 			not_ok "$testnum" "$single_case_name" "Expected exit code: >0, got: $rc"
 			failed=$((failed + 1))
