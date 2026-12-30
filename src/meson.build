@@ -13,3 +13,13 @@ exe = executable(
     dependencies: ed_deps,
     install: true,
 )
+
+cf = configure_file(
+    input: 'ed.mdoc',
+    output: 'ed.1',
+    configuration: {
+        'VERSION': meson.project_version(),
+    },
+)
+
+install_man(cf)

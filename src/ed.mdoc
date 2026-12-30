@@ -1,0 +1,102 @@
+.Dd December 30, 2026
+.Dt ED 1
+.Os ed @VERSION@
+.Sh NAME
+.Nm ed
+.Nd line editor
+.Sh SYNOPSIS
+.Nm ed
+.Op Fl p Ar string
+.Op Fl s
+.\" .Op Ar file
+.Sh DESCRIPTION
+The
+.Nm
+utility is a clone of the Unix line editor ed.
+.Sh OPTIONS
+.Bl -tag -width Ds
+.It Fl p Ar string
+Use
+.Ar string
+as the prompt, and enable prompt mode.
+.It Fl s
+Enable silent mode.
+.\" .It Ar file
+.\" Edit the named file.
+.El
+.Sh COMMANDS
+.Bl -tag -width Ds
+.It Ic h
+(help)
+.br
+Describe the most recent error.
+.It Ic H
+(toggle help mode)
+.br
+In help mode, errors are described as they occur.
+When enabling help mode the most recent error will be described, as when
+using
+.Ic h .
+.It Ic P
+(toggle prompt mode)
+.br
+In prompt mode, the editor shows a prompt for command input.
+The default prompt is a single asterisk, but this may be changed with
+the
+.Fl p
+option on the command line.
+.It Ic q
+(quit)
+.It Ic Q
+(quit)
+.El
+.\" .Sh IMPLEMENTATION NOTES
+.\" Not used in OpenBSD.
+.\" .Sh ENVIRONMENT
+.\" For sections 1, 6, 7, and 8 only.
+.\" .Sh FILES
+.Sh EXIT STATUS
+.Ex -std
+.Pp
+The editor exits with a non-zero exit status if an error occurs during
+the editing session.
+.Pp
+The editor exits at the
+.Em first
+error in non-interactive mode, i.e., when the editor's input is not
+attached to a terminal.
+.\" For sections 1, 6, and 8 only.
+.\" .Sh EXAMPLES
+.Sh DIAGNOSTICS
+The editor outputs a question mark upon encountering an error.
+The following are short generic descriptions of each of the possible
+additional diagnostic messages that a user may see if
+.Qq "help mode"
+is enabled with the
+.Ic H
+command, or if the
+.Ic h
+command is used to describe the most recent error.
+.Bl -tag -width Ds
+.It Qq "unknown command"
+A command that was not recognised was given.
+This currently includes an empty command.
+.It Qq "trailing characters"
+A command was given, followed by extra characters after the command
+name.
+.El
+.\" For sections 1, 4, 6, 7, 8, and 9 printf/stderr messages only.
+.Sh STANDARDS
+This implementation of ed aims to follow the
+.St -p1003.1-2024
+standard, but is as of yet not fully implemented.
+Where POSIX is ambiguous, or where it does not prescribe a particular
+behaviour, we have drawn inspiration from the
+.Ox
+and GNU implementations of the utility.
+.\" .Sh HISTORY
+.Sh AUTHORS
+.An Matti Andreas Kähäri
+.\" .Sh CAVEATS
+.\" .Sh BUGS
+.\" .Sh SECURITY CONSIDERATIONS

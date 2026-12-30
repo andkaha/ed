@@ -53,9 +53,9 @@ jobs:
         run: |
           clang-format --dry-run --Werror src/*.c src/*.h
 
-      - name: Install compiler dependencies
+      - name: Install compiler dependencies and mandoc
         run: |
-          apk add --no-cache build-base
+          apk add --no-cache build-base mandoc
       - name: Install Boehm GC
         if: matrix.leak_check
         run: |
@@ -64,7 +64,10 @@ jobs:
         env:
           CC: ${{ matrix.compiler }}
         run: |
-          meson setup -D werror=true -D leak_check=${{ matrix.leak_check }} build
+          meson setup --fatal-meson-warnings \
+            -D werror=true \
+            -D leak_check=${{ matrix.leak_check }} \
+            build
           meson compile -C build
 
       - name: Install Shellcheck
