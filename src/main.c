@@ -52,7 +52,8 @@ main(int argc, char *argv[])
 	size_t linesize = 0;
 	ssize_t linelen;
 
-	char ch;
+	int ch;
+	bool popt = false;
 
 #if defined(ENABLE_LEAK_CHECK)
 	GC_set_find_leak(1);
@@ -67,7 +68,7 @@ main(int argc, char *argv[])
 		switch (ch) {
 		case 'p':
 			set_prompt(optarg);
-			cmd_prompt_mode();
+			popt = true;
 			break;
 		case 's':
 			// TODO: set_silent_mode();
@@ -82,6 +83,9 @@ main(int argc, char *argv[])
 	}
 	argc -= optind;
 	argv += optind;
+
+	if (popt)
+		cmd_prompt_mode();
 
 	/*
 	 * MAIN LOOP.
