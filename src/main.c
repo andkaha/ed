@@ -81,7 +81,7 @@ main(int argc, char *argv[])
 			set_prompt_mode(true);
 			break;
 		case 's':
-			set_silent_mode();
+			set_silent_mode(true);
 			break;
 		default:
 			usage();

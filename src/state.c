@@ -57,8 +57,9 @@ get_prompt_string(void)
 static bool silent_mode = false;
 
 void
-set_silent_mode(void)
+set_silent_mode(bool is_enabled)
 {
+	(void)is_enabled; /* Unused. */
 	silent_mode = true;
 }
 

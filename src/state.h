@@ -16,7 +16,7 @@ bool get_prompt_mode(void);
 void set_prompt_string(const char *);
 const char *get_prompt_string(void);
 
-void set_silent_mode(void); /* Cannot be unset. */
+void set_silent_mode(bool); /* Cannot be unset. */
 bool get_silent_mode(void);
 
 #endif /* STATE_H */
