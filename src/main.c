@@ -19,8 +19,9 @@
 static enum cmdrc
 parse_dispatch(const char *line)
 {
-	enum cmdrc rc;
 	const struct cmd *cmd;
+
+	enum cmdrc rc;
 
 	/* Skip leading spaces and tabs. */
 	while (*line != '\0' && isblank((unsigned char)*line))
@@ -46,21 +47,23 @@ parse_dispatch(const char *line)
 int
 main(int argc, char *argv[])
 {
-	int rc;
-	int is_tty;
-
 	char *line = NULL;
-	size_t linesize = 0;
+
 	ssize_t linelen;
 
+	size_t linesize = 0;
+
 	int ch;
+	int status;
+
+	bool is_tty;
 
 #if defined(ENABLE_LEAK_CHECK)
 	GC_set_find_leak(1);
 	GC_INIT();
 #endif
 
-	rc = EXIT_SUCCESS;
+	status = EXIT_SUCCESS;
 	is_tty = isatty(STDIN_FILENO);
 
 	/* Command line parsing. */
@@ -113,7 +116,7 @@ main(int argc, char *argv[])
 		puts("?"); /* Everything is an error. */
 
 		/* OpenBSD uses 2 here, while GNU uses 1. */
-		rc = EXIT_FAILURE;
+		status = EXIT_FAILURE;
 		if (get_help_mode())
 			cmd_help();
 
@@ -127,9 +130,9 @@ main(int argc, char *argv[])
 	}
 	if (ferror(stdin)) {
 		perror("ed(main)");
-		rc = EXIT_FAILURE;
+		status = EXIT_FAILURE;
 	}
 	free(line); /* Was allocated by getline() */
 
-	return rc;
+	return status;
 }
