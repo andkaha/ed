@@ -15,7 +15,7 @@ static const struct cmd cmdtab[] = {
 };
 
 const struct cmd *
-cmd_lookup(const char name)
+cmd_lookup(char name)
 {
 	const struct cmd *cmd = NULL;
 

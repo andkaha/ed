@@ -21,6 +21,6 @@ struct cmd {
 	enum cmdrc (*func)(void);
 };
 
-const struct cmd *cmd_lookup(const char);
+const struct cmd *cmd_lookup(char);
 
 #endif /* CMD_H */
