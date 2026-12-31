@@ -1,4 +1,6 @@
 #!/bin/sh
+# Copyright (c) 2026 Matti Andreas Kähäri <matti.kahari@pm.me>
+# SPDX-License-Identifier: ISC
 
 # Test harness for ed.
 #
@@ -108,22 +110,24 @@ validate_name () {
 validate_test_case () {
 	# The test case must exist at the given absolute path, and must
 	# be a directory.  The directory must contain a cmds file.
-	
-	validate_name "$(basename "$1")"
-	case $1 in
+
+	case_dir=$1
+
+	validate_name "$(basename "$case_dir")"
+	case $case_dir in
 		/*)
-			if [ ! -e "$1" ]; then
-				bail_out "$1 does not exist"
+			if [ ! -e "$case_dir" ]; then
+				bail_out "$case_dir does not exist"
 			fi
-			if [ ! -d "$1" ]; then
-				bail_out "$1 is not a directory"
+			if [ ! -d "$case_dir" ]; then
+				bail_out "$case_dir is not a directory"
 			fi
-			if [ ! -f "$1/cmds" ]; then
-				bail_out "$1 does not contain a cmds file"
+			if [ ! -f "$case_dir/cmds" ]; then
+				bail_out "$case_dir/cmds does not exist"
 			fi
 			;;
 		*)
-			bail_out "$1 is not an absolute path"
+			bail_out "$case_dir is not an absolute path"
 	esac
 }
 
@@ -131,26 +135,28 @@ validate_test_group () {
 	# The test group must exist at the given absolute path, and must
 	# be a directory.  The directory must contain one or more test
 	# case directories.
-	
-	validate_name "$(basename "$1")"
-	case $1 in
+
+	group_dir=$1
+
+	validate_name "$(basename "$group_dir")"
+	case $group_dir in
 		/*)
-			if [ ! -e "$1" ]; then
-				bail_out "$1 does not exist"
+			if [ ! -e "$group_dir" ]; then
+				bail_out "$group_dir does not exist"
 			fi
+			if [ ! -d "$group_dir" ]; then
+				bail_out "$group_dir is not a directory"
+			fi
+			set -- "$group_dir"/*/
 			if [ ! -d "$1" ]; then
-				bail_out "$1 is not a directory"
-			fi
-			set -- "$1"/*
-			if [ "$#" == 0 ]; then
-				bail_out "$1 does not contain any test cases"
+				bail_out "$group_dir does not contain any test cases"
 			fi
 			for case_dir do
 				validate_test_case "$case_dir"
 			done
 			;;
 		*)
-			bail_out "$1 is not an absolute path"
+			bail_out "$group_dir is not an absolute path"
 	esac
 }
 
@@ -172,7 +178,11 @@ read_status_file () {
 		return
 	fi
 
-	IFS=' ' read -r data reason <"$case_dir/status"
+	if [ -s "$case_dir/status" ]; then
+		IFS=' ' read -r data reason <"$case_dir/status"
+	else
+		data=0
+	fi
 
 	case $data in
 		SKIP)
@@ -355,7 +365,7 @@ run_case () {
 
 	read_status_file "$case_dir/status"
 
-	if [ "${kinad-}" = SKIP ]; then
+	if [ "${kind-}" = SKIP ]; then
 		report_case
 		return
 	fi
@@ -364,7 +374,7 @@ run_case () {
 	# Each line of the args file is treated as a separate argument.
 	set --
 	if [ -f "$case_dir/args" ]; then
-		while IFS= read -r arg; do
+		while IFS= read -r arg || [ -n "$arg" ]; do
 			set -- "$@" "$arg"
 		done <"$case_dir/args"
 	fi
@@ -380,15 +390,19 @@ run_case () {
 	actual_status=$?
 
 	log_file="$work_dir/log"
-	>"$log_file"
+	: >"$log_file"
 
 	case_error=false
 	check_status
 	check_output "$work_dir/stdout"
 	check_output "$work_dir/stderr"
-	
+
 	report_case
 	sed -e 's/^/# /' "$log_file"
+
+	if "$case_error"; then
+		test_error=true
+	fi
 }
 
 # Validate the executable.
@@ -404,7 +418,7 @@ if [ ! -d "$top_dir" ]; then
 	bail_out "$top_dir is not a directory"
 fi
 
-if [ "$#" == 0 ]; then
+if [ "$#" -eq 0 ]; then
 	for group_dir in "$top_dir"/*; do
 		validate_test_group "$group_dir"
 		set -- "$@" "$group_dir"/*
@@ -420,7 +434,7 @@ else
 		# Examples:
 		# - 004-prompt (a test group under $top_dir)
 		# - 004-prompt/001-on (a test case under $top_dir)
-		
+
 		case $arg in
 			/*)
 				;;
@@ -447,8 +461,11 @@ tmp_dir=$(mktemp -d) || bail_out 'failed to create temporary directory'
 trap 'rm -rf "$tmp_dir"' EXIT
 trap 'rm -rf "$tmp_dir"; exit 1' HUP INT TERM
 
+test_error=false
 case_num=0
 for case_dir do
 	case_num=$((case_num + 1))
 	run_case "$case_dir"
 done
+
+"$test_error"
