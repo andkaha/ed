@@ -16,7 +16,13 @@
 #include "cmd.h"
 #include "error.h"
 #include "state.h"
-#include "util.h"
+
+static void
+usage(void)
+{
+	fprintf(stderr, "Usage: ed [-p string] [-s] [file]\n");
+	exit(EXIT_FAILURE);
+}
 
 static enum cmdrc
 parse_dispatch(const char *line)
@@ -81,11 +87,8 @@ main(int argc, char *argv[])
 			set_silent_mode();
 			break;
 		default:
-			fprintf(
-			    stderr,
-			    "Usage: %s [-p string] [-s] [file]\n",
-			    argv[0]);
-			return EXIT_FAILURE;
+			usage();
+			/* NOTREACHED */
 		}
 	}
 	argc -= optind;
