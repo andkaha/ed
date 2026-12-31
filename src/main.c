@@ -95,7 +95,7 @@ main(int argc, char *argv[])
 	 * MAIN LOOP.
 	 */
 	for (;;) {
-		enum cmdrc cmdrc;
+		enum cmdrc rc;
 
 #if defined(ENABLE_LEAK_CHECK)
 		GC_gcollect();
@@ -114,9 +114,9 @@ main(int argc, char *argv[])
 		if (linelen > 0 && line[linelen - 1] == '\n')
 			line[--linelen] = '\0';
 
-		if ((cmdrc = parse_dispatch(line)) == CMD_OK)
+		if ((rc = parse_dispatch(line)) == CMD_OK)
 			continue;
-		else if (cmdrc == CMD_EXIT)
+		else if (rc == CMD_EXIT)
 			break;
 
 		puts("?"); /* Everything is an error if we get here. */
