@@ -1,5 +1,7 @@
-// Copyright (c) 2026 Matti Andreas Kähäri <matti.kahari@pm.me>
-// SPDX-License-Identifier: ISC
+/*
+ * Copyright (c) 2026 Matti Andreas Kähäri <matti.kahari@pm.me>
+ * SPDX-License-Identifier: ISC
+ */
 
 #ifndef CMD_H
 #define CMD_H
@@ -21,6 +23,6 @@ struct cmd {
 	enum cmdrc (*func)(void);
 };
 
-const struct cmd *cmd_lookup(const char name);
+const struct cmd *cmd_lookup(char);
 
 #endif /* CMD_H */

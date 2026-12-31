@@ -1,5 +1,7 @@
-// Copyright (c) 2026 Matti Andreas Kähäri <matti.kahari@pm.me>
-// SPDX-License-Identifier: ISC
+/*
+ * Copyright (c) 2026 Matti Andreas Kähäri <matti.kahari@pm.me>
+ * SPDX-License-Identifier: ISC
+ */
 
 #include <ctype.h>
 #include <stdio.h>
@@ -14,29 +16,35 @@
 #include "cmd.h"
 #include "error.h"
 #include "state.h"
-#include "util.h"
+
+static void
+usage(void)
+{
+	fprintf(stderr, "Usage: ed [-p string] [-s]\n");
+	exit(EXIT_FAILURE);
+}
 
 static enum cmdrc
 parse_dispatch(const char *line)
 {
-	enum cmdrc rc;
 	const struct cmd *cmd;
+
+	enum cmdrc rc;
 
 	/* Skip leading spaces and tabs. */
 	while (*line != '\0' && isblank((unsigned char)*line))
 		line++;
 
 	if (*line == '\0') {
-		rc = CMD_ERR; /* Empty line. */
-		set_error(UNKNOWN_COMMAND);
+		rc = fail(UNKNOWN_COMMAND); /* Empty line. */
 	} else if ((cmd = cmd_lookup(*line)) == NULL) {
-		rc = CMD_ERR; /* Unknown command. */
-		set_error(UNKNOWN_COMMAND);
+		rc = fail(UNKNOWN_COMMAND); /* Unknown command. */
 	} else if (*(line + 1) != '\0') {
-		/* POSIX does not say what to do here. */
-		/* Both OpenBSD and GNU treat this as an error. */
-		rc = CMD_ERR; /* Trailing characters. */
-		set_error(TRAILING_CHARACTERS);
+		/*
+		 * POSIX does not say what to do here.  Both OpenBSD and
+		 * GNU treat this as an error.
+		 */
+		rc = fail(TRAILING_CHARACTERS);
 	} else
 		rc = cmd->func();
 
@@ -46,21 +54,23 @@ parse_dispatch(const char *line)
 int
 main(int argc, char *argv[])
 {
-	int rc;
-	int is_tty;
-
 	char *line = NULL;
-	size_t linesize = 0;
+
 	ssize_t linelen;
 
+	size_t linesize = 0;
+
 	int ch;
+	int status;
+
+	bool is_tty;
 
 #if defined(ENABLE_LEAK_CHECK)
 	GC_set_find_leak(1);
 	GC_INIT();
 #endif
 
-	rc = EXIT_SUCCESS;
+	status = EXIT_SUCCESS;
 	is_tty = isatty(STDIN_FILENO);
 
 	/* Command line parsing. */
@@ -74,11 +84,8 @@ main(int argc, char *argv[])
 			set_silent_mode();
 			break;
 		default:
-			fprintf(
-			    stderr,
-			    "Usage: %s [-p string] [-s] [file]\n",
-			    argv[0]);
-			return EXIT_FAILURE;
+			usage();
+			/* NOTREACHED */
 		}
 	}
 	argc -= optind;
@@ -87,17 +94,19 @@ main(int argc, char *argv[])
 	/*
 	 * MAIN LOOP.
 	 */
-	while (1) {
+	for (;;) {
 		enum cmdrc cmdrc;
 
 #if defined(ENABLE_LEAK_CHECK)
 		GC_gcollect();
 #endif
 
-		if (get_prompt_mode()) {
+		if (get_prompt_mode())
 			fputs(get_prompt(), stdout);
-			fflush(stdout);
-		}
+
+		/* Ensure user sees previous output, and prompt. */
+		fflush(stdout);
+
 		if ((linelen = getline(&line, &linesize, stdin)) == -1)
 			break;
 
@@ -110,10 +119,10 @@ main(int argc, char *argv[])
 		else if (cmdrc == CMD_EXIT)
 			break;
 
-		puts("?"); /* Everything is an error. */
+		puts("?"); /* Everything is an error if we get here. */
 
 		/* OpenBSD uses 2 here, while GNU uses 1. */
-		rc = EXIT_FAILURE;
+		status = EXIT_FAILURE;
 		if (get_help_mode())
 			cmd_help();
 
@@ -121,15 +130,30 @@ main(int argc, char *argv[])
 			/* Exit on first failure when not interactive. */
 			break;
 
-		/* Flush input as per POSIX. */
-		/* Neither OpenBSD nor GNU does this. */
+		/*
+		 * Flush input as per POSIX.  Neither OpenBSD nor GNU
+		 * does this.
+		 */
 		tcflush(STDIN_FILENO, TCIFLUSH);
 	}
+
 	if (ferror(stdin)) {
-		perror("ed(main)");
-		rc = EXIT_FAILURE;
+		/* We fell out of the loop due to an error on stdin. */
+		perror("ed: standard input");
+		status = EXIT_FAILURE;
 	}
+
+	/*
+	 * Ensure that we flush output before exiting so that we don't
+	 * hide an error condition due to, e.g., a full disk.
+	 */
+	fflush(stdout);
+	if (ferror(stdout)) {
+		perror("ed: standard output");
+		status = EXIT_FAILURE;
+	}
+
 	free(line); /* Was allocated by getline() */
 
-	return rc;
+	return status;
 }

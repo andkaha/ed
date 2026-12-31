@@ -1,5 +1,7 @@
-// Copyright (c) 2026 Matti Andreas Kähäri <matti.kahari@pm.me>
-// SPDX-License-Identifier: ISC
+/*
+ * Copyright (c) 2026 Matti Andreas Kähäri <matti.kahari@pm.me>
+ * SPDX-License-Identifier: ISC
+ */
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -14,7 +16,7 @@ void *
 check_alloc(void *p)
 {
 	if (p == NULL) {
-		perror("ed(check_alloc)");
+		perror("ed: memory allocation");
 		exit(EXIT_FAILURE);
 	}
 

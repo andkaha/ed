@@ -1,5 +1,7 @@
-// Copyright (c) 2026 Matti Andreas Kähäri <matti.kahari@pm.me>
-// SPDX-License-Identifier: ISC
+/*
+ * Copyright (c) 2026 Matti Andreas Kähäri <matti.kahari@pm.me>
+ * SPDX-License-Identifier: ISC
+ */
 
 #include <stdio.h>
 
@@ -12,9 +14,7 @@ cmd_help(void)
 {
 	const char *message = NULL;
 
-	enum error err = get_error();
-
-	switch (err) {
+	switch (get_error()) {
 	case NO_ERROR:
 		break;
 	case UNKNOWN_COMMAND:

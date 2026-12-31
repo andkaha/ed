@@ -1,5 +1,7 @@
-// Copyright (c) 2026 Matti Andreas Kähäri <matti.kahari@pm.me>
-// SPDX-License-Identifier: ISC
+/*
+ * Copyright (c) 2026 Matti Andreas Kähäri <matti.kahari@pm.me>
+ * SPDX-License-Identifier: ISC
+ */
 
 #include <stddef.h>
 
@@ -15,7 +17,7 @@ static const struct cmd cmdtab[] = {
 };
 
 const struct cmd *
-cmd_lookup(const char name)
+cmd_lookup(char name)
 {
 	const struct cmd *cmd = NULL;
 

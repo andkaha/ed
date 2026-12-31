@@ -1,5 +1,7 @@
-// Copyright (c) 2026 Matti Andreas Kähäri <matti.kahari@pm.me>
-// SPDX-License-Identifier: ISC
+/*
+ * Copyright (c) 2026 Matti Andreas Kähäri <matti.kahari@pm.me>
+ * SPDX-License-Identifier: ISC
+ */
 
 #include <stdbool.h>
 
@@ -12,9 +14,9 @@ cmd_help_mode(void)
 {
 	enum cmdrc rc = CMD_OK;
 
-	bool is_enabled = get_help_mode();
+	bool is_enabled;
 
-	is_enabled = !is_enabled;
+	is_enabled = !get_help_mode();
 	set_help_mode(is_enabled);
 
 	if (is_enabled)
