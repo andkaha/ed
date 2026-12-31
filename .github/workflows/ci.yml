@@ -30,34 +30,26 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      - name: Install Meson
+      - name: Install linting dependencies
         run: |
-          apk add --no-cache meson
+          apk add --no-cache \
+            clang-extra-tools \
+            mandoc \
+            meson \
+            shellcheck
 
       - name: Run Meson format
         run: |
           meson format --check-diff --recursive
-
-      - name: Install clang-format
-        run: |
-          apk add --no-cache clang-extra-tools
 
       - name: Run clang-format
         run: |
           find src tests -name '*.[ch]' -type f \
             -exec clang-format --dry-run --Werror {} +
 
-      - name: Install Mandoc
-        run: |
-          apk add --no-cache mandoc
-
       - name: Run Mandoc lint
         run: |
           mandoc -T lint -W style src/ed.mdoc
-
-      - name: Install Shellcheck
-        run: |
-          apk add --no-cache shellcheck
 
       - name: Run Shellcheck
         run: |
