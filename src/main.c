@@ -36,15 +36,15 @@ parse_dispatch(const char *line)
 		line++;
 
 	if (*line == '\0') {
-		rc = fail(UNKNOWN_COMMAND); /* Empty line. */
-	} else if ((cmd = cmd_lookup(*line)) == NULL) {
-		rc = fail(UNKNOWN_COMMAND); /* Unknown command. */
+		rc = fail(ERR_UNKNOWN_COMMAND); /* Empty line. */
+	} else if ((cmd = cmdtab_lookup(*line)) == NULL) {
+		rc = fail(ERR_UNKNOWN_COMMAND); /* Unknown command. */
 	} else if (*(line + 1) != '\0') {
 		/*
 		 * POSIX does not say what to do here.  Both OpenBSD and
 		 * GNU treat this as an error.
 		 */
-		rc = fail(TRAILING_CHARACTERS);
+		rc = fail(ERR_TRAILING_CHARACTERS);
 	} else
 		rc = cmd->func();
 
@@ -77,11 +77,11 @@ main(int argc, char *argv[])
 	while ((ch = getopt(argc, argv, "p:s")) != -1) {
 		switch (ch) {
 		case 'p':
-			set_prompt(optarg);
+			set_prompt_string(optarg);
 			set_prompt_mode(true);
 			break;
 		case 's':
-			set_silent_mode();
+			set_silent_mode(true);
 			break;
 		default:
 			usage();
@@ -95,14 +95,14 @@ main(int argc, char *argv[])
 	 * MAIN LOOP.
 	 */
 	for (;;) {
-		enum cmdrc cmdrc;
+		enum cmdrc rc;
 
 #if defined(ENABLE_LEAK_CHECK)
 		GC_gcollect();
 #endif
 
 		if (get_prompt_mode())
-			fputs(get_prompt(), stdout);
+			fputs(get_prompt_string(), stdout);
 
 		/* Ensure user sees previous output, and prompt. */
 		fflush(stdout);
@@ -114,9 +114,9 @@ main(int argc, char *argv[])
 		if (linelen > 0 && line[linelen - 1] == '\n')
 			line[--linelen] = '\0';
 
-		if ((cmdrc = parse_dispatch(line)) == CMD_OK)
+		if ((rc = parse_dispatch(line)) == CMD_OK)
 			continue;
-		else if (cmdrc == CMD_EXIT)
+		else if (rc == CMD_EXIT)
 			break;
 
 		puts("?"); /* Everything is an error if we get here. */

@@ -41,13 +41,13 @@ get_prompt_mode(void)
 }
 
 void
-set_prompt(const char *string)
+set_prompt_string(const char *string)
 {
 	prompt_string = string;
 }
 
 const char *
-get_prompt(void)
+get_prompt_string(void)
 {
 	return prompt_string;
 }
@@ -57,8 +57,9 @@ get_prompt(void)
 static bool silent_mode = false;
 
 void
-set_silent_mode(void)
+set_silent_mode(bool is_enabled)
 {
+	(void)is_enabled; /* Unused. */
 	silent_mode = true;
 }
 
