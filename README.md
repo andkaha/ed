@@ -46,3 +46,28 @@ already said in the manual):
 - A C99 compiler (Clang or GCC works well).
 - Meson and Ninja, for the build system.
 - Mandoc, for generating the manual page (optional).
+
+## Building
+
+To build the editor, and check whether it passes the tests, assuming you
+have unpacked the distributed source archive or have a clone of the Git
+repository, and are positioned at the top-level directory of the
+project:
+
+    meson setup build
+    meson compile -C build
+    meson test -C build
+
+The executable will be available as `./build/src/ed` and the manual is
+in `./build/src/ed.1` (`mdoc`-formatted, use
+`mandoc -a ./build/src/ed.1` to read the formatted manual in a pager).
+
+To install the project under some absolute prefix path, `PREFIX`
+(instead of under `/usr/local`), use `--prefix=PREFIX` when running
+`meson setup`, and then
+
+    meson install -C build
+
+See the `CONTRIBUTING.md` document for more information about enabling
+the memory leak detection, coding style, and other developer-centric
+information.
