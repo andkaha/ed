@@ -36,8 +36,10 @@ parse_dispatch(const char *line)
 		rc = CMD_ERR; /* Unknown command. */
 		set_error(UNKNOWN_COMMAND);
 	} else if (*(line + 1) != '\0') {
-		/* POSIX does not say what to do here. */
-		/* Both OpenBSD and GNU treat this as an error. */
+		/*
+		 * POSIX does not say what to do here.  Both OpenBSD and
+		 * GNU treat this as an error.
+		 */
 		rc = CMD_ERR; /* Trailing characters. */
 		set_error(TRAILING_CHARACTERS);
 	} else
@@ -115,7 +117,7 @@ main(int argc, char *argv[])
 		else if (cmdrc == CMD_EXIT)
 			break;
 
-		puts("?"); /* Everything is an error. */
+		puts("?"); /* Everything is an error if we get here. */
 
 		/* OpenBSD uses 2 here, while GNU uses 1. */
 		status = EXIT_FAILURE;
@@ -126,12 +128,15 @@ main(int argc, char *argv[])
 			/* Exit on first failure when not interactive. */
 			break;
 
-		/* Flush input as per POSIX. */
-		/* Neither OpenBSD nor GNU does this. */
+		/*
+		 * Flush input as per POSIX.  Neither OpenBSD nor GNU
+		 * does this.
+		 */
 		tcflush(STDIN_FILENO, TCIFLUSH);
 	}
 	if (ferror(stdin)) {
-		perror("ed(main)");
+		/* We fell out of the loop due to an error on stdin. */
+		perror("ed: standard input");
 		status = EXIT_FAILURE;
 	}
 	free(line); /* Was allocated by getline() */
