@@ -6,12 +6,12 @@
 
 #include <stdbool.h>
 
-void set_help_mode(bool is_enabled);
+void set_help_mode(bool);
 bool get_help_mode(void);
 
-void set_prompt_mode(bool is_enabled);
+void set_prompt_mode(bool);
 bool get_prompt_mode(void);
-void set_prompt(const char *string);
+void set_prompt(const char *);
 const char *get_prompt(void);
 
 void set_silent_mode(void); /* Cannot be unset. */

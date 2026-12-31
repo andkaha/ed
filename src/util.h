@@ -6,7 +6,7 @@
 
 #include <stddef.h>
 
-void *check_alloc(void *p);
+void *check_alloc(void *);
 
 #if defined(ENABLE_LEAK_CHECK)
 
@@ -23,12 +23,12 @@ void *check_alloc(void *p);
 
 #else
 
-void *xmalloc(size_t size);        /* size may not be zero */
-void *xmalloc_atomic(size_t size); /* size may not be zero */
+void *xmalloc(size_t);        /* size may not be zero */
+void *xmalloc_atomic(size_t); /* size may not be zero */
 
-void xfree(void *p);
+void xfree(void *);
 
-void *xrealloc(void *p, size_t size); /* size may not be zero */
+void *xrealloc(void *, size_t); /* size may not be zero */
 
 #endif /* !defined(ENABLE_LEAK_CHECK) */
 
