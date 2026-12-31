@@ -180,13 +180,6 @@ read_status_file () {
 			;;
 		TODO)
 			kind=$data
-			expected_status_lo=1
-			unset -v expected_status_hi
-			;;
-		[0-9]*)
-			expected_status_lo=$data
-			expected_status_hi=$data
-			unset -v reason
 			;;
 		">0")
 			expected_status_lo=1
@@ -199,8 +192,13 @@ read_status_file () {
 			unset -v expected_status_hi
 			unset -v reason
 			;;
-		*)
+		*[!0-9]*)
 			bail_out "invalid status value $data in $case_dir/status"
+			;;
+		*)
+			expected_status_lo=$data
+			expected_status_hi=$data
+			unset -v reason
 	esac
 }
 
@@ -328,14 +326,6 @@ report_skip_case () {
 	report_ok
 }
 
-report_todo_case () {
-	if "$case_error"; then
-		report_ok
-	else
-		report_not_ok
-	fi
-}
-
 report_normal_case () {
 	if ! "$case_error"; then
 		report_ok
@@ -348,9 +338,6 @@ report_case () {
 	case ${kind-} in
 		SKIP)
 			report_skip_case
-			;;
-		TODO)
-			report_todo_case
 			;;
 		*)
 			report_normal_case
@@ -385,8 +372,11 @@ run_case () {
 	# Run the test and save the output to file.
 	(
 		cd "$run_dir" &&
-		exec "$exe" "$@" <"$case_dir/cmds"
-	) >"$work_dir/stdout" 2>"$work_dir/stderr"
+		exec "$exe" "$@" \
+			<"$case_dir/cmds" \
+			>"$work_dir/stdout" \
+			2>"$work_dir/stderr"
+	)
 	actual_status=$?
 
 	log_file="$work_dir/log"
