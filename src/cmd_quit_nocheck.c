@@ -1,5 +1,7 @@
-// Copyright (c) 2026 Matti Andreas Kähäri <matti.kahari@pm.me>
-// SPDX-License-Identifier: ISC
+/*
+ * Copyright (c) 2026 Matti Andreas Kähäri <matti.kahari@pm.me>
+ * SPDX-License-Identifier: ISC
+ */
 
 #include "cmd.h"
 
