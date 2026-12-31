@@ -3,15 +3,16 @@
  * SPDX-License-Identifier: ISC
  */
 
+#include "cmd.h"
 #include "error.h"
 
 static enum error the_error = NO_ERROR;
 
-enum error
+enum cmdrc
 fail(enum error err)
 {
 	set_error(err);
-	return err;
+	return CMD_ERR;
 }
 
 void

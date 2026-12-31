@@ -6,13 +6,15 @@
 #ifndef ERROR_H
 #define ERROR_H
 
+#include "cmd.h"
+
 enum error {
 	NO_ERROR = 0,
 	UNKNOWN_COMMAND,
 	TRAILING_CHARACTERS,
 };
 
-enum error fail(enum error);
+enum cmdrc fail(enum error);
 
 void set_error(enum error);
 enum error get_error(void);
