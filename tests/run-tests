@@ -69,8 +69,8 @@ bail_out () {
 }
 
 validate_executable () {
-        # The exectuable must exist at the given absolute path, and must
-        # be an executable regular file.
+	# The exectuable must exist at the given absolute path, and must
+	# be an executable regular file.
 
 	case $1 in
 		/*)
@@ -106,8 +106,8 @@ validate_name () {
 }
 
 validate_test_case () {
-        # The test case must exist at the given absolute path, and must
-        # be a directory.  The directory must contain a cmds file.
+	# The test case must exist at the given absolute path, and must
+	# be a directory.  The directory must contain a cmds file.
 	
 	validate_name "$(basename "$1")"
 	case $1 in
@@ -128,9 +128,9 @@ validate_test_case () {
 }
 
 validate_test_group () {
-        # The test group must exist at the given absolute path, and must
-        # be a directory.  The directory must contain one or more test
-        # case directories.
+	# The test group must exist at the given absolute path, and must
+	# be a directory.  The directory must contain one or more test
+	# case directories.
 	
 	validate_name "$(basename "$1")"
 	case $1 in
@@ -206,14 +206,33 @@ read_status_file () {
 
 check_status () {
 	if [ -n "${signal_name+set}" ]; then
+		if [ "$actual_status" -lt 128 ]; then
+			printf 'expected signal SIG%s, got status %d\n' \
+				"$signal_name" \
+				"$actual_status" \
+				>>"$log_file"
+			case_error=true
+			return
+		fi
 		actual_signal_name=$(kill -l "$actual_status" 2>/dev/null)
 		if [ "$actual_signal_name" != "$signal_name" ]; then
-			printf 'expected signal %s, got %s\n' \
+			printf 'expected signal SIG%s, got signal SIG%s\n' \
 				"$signal_name" \
 				"$actual_signal_name" \
 				>>"$log_file"
 			case_error=true
+			return
 		fi
+		return
+	fi
+
+	if [ "$actual_status" -ge 128 ]; then
+		actual_signal_name=$(kill -l "$actual_status" 2>/dev/null)
+		printf 'got unexpected signal SIG%s\n' \
+			"$actual_signal_name" \
+			>>"$log_file"
+		case_error=true
+		return
 	fi
 
 	if [ -n "${expected_status_lo+set}" ]; then
@@ -404,9 +423,9 @@ else
 	for arg do
 		shift
 
-                # $arg can be either an absolute path to a test group or
-                # test case, or a relative path to a test group or test
-                # case under $top_dir.
+		# $arg can be either an absolute path to a test group or
+		# test case, or a relative path to a test group or test
+		# case under $top_dir.
 		#
 		# Examples:
 		# - 004-prompt (a test group under $top_dir)
