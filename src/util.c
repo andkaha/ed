@@ -16,7 +16,7 @@ void *
 check_alloc(void *p)
 {
 	if (p == NULL) {
-		perror("ed(check_alloc)");
+		perror("ed: memory allocation");
 		exit(EXIT_FAILURE);
 	}
 
