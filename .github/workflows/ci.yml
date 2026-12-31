@@ -19,8 +19,6 @@ jobs:
     runs-on: ubuntu-latest
     container: alpine:3.25
 
-    strategy:
-
     name: "lint"
 
     steps:
