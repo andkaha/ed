@@ -349,6 +349,10 @@ report_case () {
 		SKIP)
 			report_skip_case
 			;;
+		TODO)
+			report_normal_case
+			"$case_error" && case_error=false || case_error=true
+			;;
 		*)
 			report_normal_case
 	esac
@@ -419,9 +423,9 @@ if [ ! -d "$top_dir" ]; then
 fi
 
 if [ "$#" -eq 0 ]; then
-	for group_dir in "$top_dir"/*; do
-		validate_test_group "$group_dir"
-		set -- "$@" "$group_dir"/*
+	for group_dir in "$top_dir"/*/; do
+		validate_test_group "${group_dir%/}"
+		set -- "$@" "$group_dir"/*/
 	done
 else
 	for arg do
@@ -443,11 +447,11 @@ else
 		esac
 
 		if [ -f "$arg/cmds" ]; then
-			validate_test_case "$arg"
+			validate_test_case "${arg%/}"
 			set -- "$@" "$arg"
 		elif [ -d "$arg" ]; then
-			validate_test_group "$arg"
-			set -- "$@" "$arg"/*
+			validate_test_group "${arg%/}"
+			set -- "$@" "$arg"/*/
 		else
 			bail_out "$arg is not a test case or test group"
 		fi
@@ -465,7 +469,7 @@ test_error=false
 case_num=0
 for case_dir do
 	case_num=$((case_num + 1))
-	run_case "$case_dir"
+	run_case "${case_dir%/}"
 done
 
-"$test_error"
+! "$test_error"
