@@ -3,9 +3,9 @@
 This is a clone of the Unix line editor ed, following the POSIX
 specification, with optional extensions from OpenBSD ed and GNU ed.
 
-It is a personal project, primarily for educational purposes. I'm not
+It is a personal project, primarily for educational purposes. I’m not
 intending to compete with existing or historical implementations of ed,
-and I don't expect this project to be widely used. However, if you find
+and I don’t expect this project to be widely used. However, if you find
 it useful, feel free to use it.
 
 ## License
