@@ -40,3 +40,5 @@ already said in the manual):
 
 - A C99 compiler (Clang or GCC works well).
 - Meson and Ninja, for the build system.
+- Boehm GC, for memory leak detection (optional).
+- Mandoc, for generating the manual page (optional).
