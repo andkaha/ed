@@ -6,7 +6,7 @@
 #include "cmd.h"
 #include "error.h"
 
-static enum error the_error = NO_ERROR;
+static enum error current_error = NO_ERROR;
 
 enum cmdrc
 fail(enum error err)
@@ -18,11 +18,11 @@ fail(enum error err)
 void
 set_error(enum error err)
 {
-	the_error = err;
+	current_error = err;
 }
 
 enum error
 get_error(void)
 {
-	return the_error;
+	return current_error;
 }
