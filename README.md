@@ -21,6 +21,21 @@ result in a working, bare-bones, editor without regular expression
 support and a limited set of commands. That will also be the first
 release of this project.
 
+Currently implemented editor commands (the following duplicates what’s
+already said in the manual):
+
+- `h` - (help)\
+  Describe the most recent error.
+- `H` - (toggle help mode)\
+  In help mode, errors are described as they occur. When enabling help
+  mode the most recent error will be described, as when using `h`.
+- `P` - (toggle prompt mode)\
+  In prompt mode, the editor shows a prompt for command input. The
+  default prompt is a single asterisk, but this may be changed with the
+  `-p` option on the command line.
+- `q` - (quit)\
+- `Q` - (quit)
+
 ## Build Dependencies
 
 - A C99 compiler (Clang or GCC works well).
