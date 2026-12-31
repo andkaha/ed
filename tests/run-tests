@@ -351,6 +351,9 @@ report_case () {
 			;;
 		TODO)
 			report_normal_case
+                        # Flip the case_error flag so that the test
+                        # harness will exit with a non-zero status if
+                        # the test case unexpectedly passes.
 			"$case_error" && case_error=false || case_error=true
 			;;
 		*)
