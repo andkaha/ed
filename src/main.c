@@ -87,7 +87,7 @@ main(int argc, char *argv[])
 	/*
 	 * MAIN LOOP.
 	 */
-	while (1) {
+	for (;;) {
 		enum cmdrc cmdrc;
 
 #if defined(ENABLE_LEAK_CHECK)
