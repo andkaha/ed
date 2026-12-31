@@ -12,6 +12,8 @@ enum error {
 	TRAILING_CHARACTERS,
 };
 
+enum error fail(enum error);
+
 void set_error(enum error);
 enum error get_error(void);
 

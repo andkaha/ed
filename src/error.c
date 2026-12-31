@@ -7,6 +7,13 @@
 
 static enum error the_error = NO_ERROR;
 
+enum error
+fail(enum error err)
+{
+	set_error(err);
+	return err;
+}
+
 void
 set_error(enum error err)
 {
