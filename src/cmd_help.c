@@ -15,12 +15,12 @@ cmd_help(void)
 	const char *message = NULL;
 
 	switch (get_error()) {
-	case NO_ERROR:
+	case ERR_NONE:
 		break;
-	case UNKNOWN_COMMAND:
+	case ERR_UNKNOWN_COMMAND:
 		message = "unknown command";
 		break;
-	case TRAILING_CHARACTERS:
+	case ERR_TRAILING_CHARACTERS:
 		message = "trailing characters";
 		break;
 	}

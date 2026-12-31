@@ -9,9 +9,9 @@
 #include "cmd.h"
 
 enum error {
-	NO_ERROR = 0,
-	UNKNOWN_COMMAND,
-	TRAILING_CHARACTERS,
+	ERR_NONE = 0,
+	ERR_UNKNOWN_COMMAND,
+	ERR_TRAILING_CHARACTERS,
 };
 
 enum cmdrc fail(enum error);

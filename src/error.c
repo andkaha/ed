@@ -6,7 +6,7 @@
 #include "cmd.h"
 #include "error.h"
 
-static enum error current_error = NO_ERROR;
+static enum error current_error = ERR_NONE;
 
 enum cmdrc
 fail(enum error err)

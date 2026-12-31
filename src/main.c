@@ -36,15 +36,15 @@ parse_dispatch(const char *line)
 		line++;
 
 	if (*line == '\0') {
-		rc = fail(UNKNOWN_COMMAND); /* Empty line. */
+		rc = fail(ERR_UNKNOWN_COMMAND); /* Empty line. */
 	} else if ((cmd = cmdtab_lookup(*line)) == NULL) {
-		rc = fail(UNKNOWN_COMMAND); /* Unknown command. */
+		rc = fail(ERR_UNKNOWN_COMMAND); /* Unknown command. */
 	} else if (*(line + 1) != '\0') {
 		/*
 		 * POSIX does not say what to do here.  Both OpenBSD and
 		 * GNU treat this as an error.
 		 */
-		rc = fail(TRAILING_CHARACTERS);
+		rc = fail(ERR_TRAILING_CHARACTERS);
 	} else
 		rc = cmd->func();
 
