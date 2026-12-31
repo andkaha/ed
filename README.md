@@ -39,7 +39,7 @@ already said in the manual):
   In prompt mode, the editor shows a prompt for command input. The
   default prompt is a single asterisk, but this may be changed with the
   `-p` option on the command line.
-- `q` - (quit)\
+- `q` - (quit)
 - `Q` - (quit)
 
 ## Build Dependencies
