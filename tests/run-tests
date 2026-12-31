@@ -77,6 +77,11 @@ if [ "$#" -eq 0 ]; then
 	fi
 fi
 
+# Now all test cases are in the list of positional parameters. Validate
+# them and normalize their paths.  We bail out a test case can't be
+# found, if it's missing a "cmds" file, on if it contains invalid
+# characters in its name.
+
 for single_case do
 	shift
 
@@ -108,6 +113,65 @@ done
 tmpdir=$(mktemp -d) || bail_out 'Failed to create temporary directory'
 trap cleanup EXIT
 trap 'cleanup; exit 2' INT TERM HUP
+
+expect_nonzero () {
+	rc=$1
+	status=true
+
+	if [ "$rc" -le 0 ]; then
+		not_ok "$testnum" "$single_case_name" \
+			"Expected exit code: >0, got: $rc"
+		status=false
+	elif [ "$rc" -ge 128 ]; then
+		signal_name=$(kill -l "$rc" 2>/dev/null)
+		not_ok "$testnum" "$single_case_name" \
+			"Expected exit code: >0, got: $rc (signal: SIG$signal_name)"
+		status=false
+	fi
+
+	"$status"
+}
+
+expect_signal () {
+	expected_signal=$1
+	rc=$2
+	status=true
+
+	if [ "$rc" -lt 128 ]; then
+		not_ok "$testnum" "$single_case_name" \
+			"Expected signal: $expected_signal, got: $rc"
+		status=false
+	else
+		signal_name=SIG$(kill -l "$rc" 2>/dev/null)
+		if [ "$signal_name" != "$expected_signal" ]; then
+			not_ok "$testnum" "$single_case_name" \
+				"Expected signal: $expected_signal, got: $rc (signal: $signal_name)"
+			status=false
+		fi
+	fi
+
+	"$status"
+}
+
+expect_specific () {
+	expected_rc=$1
+	rc=$2
+	status=true
+
+	if [ "$rc" != "$expected_rc" ]; then
+		if [ "$rc" -ge 128 ]; then
+			signal_name=$(kill -l "$rc" 2>/dev/null)
+			not_ok "$testnum" "$single_case_name" \
+				"Expected exit code: $expected_rc, got: $rc (signal: SIG$signal_name)"
+		else
+			not_ok "$testnum" "$single_case_name" \
+				"Expected exit code: $expected_rc, got: $rc"
+		fi
+		status=false
+	fi
+
+	"$status"
+}
 
 # Test plan.
 printf '1..%d\n' "$#"
@@ -187,39 +251,19 @@ for single_case do
 	else
 		case $expected_rc in
 			'>0')
-				if [ "$rc" -le 0 ]; then
-					not_ok "$testnum" "$single_case_name" "Expected exit code: >0, got: $rc"
-					failed=$((failed + 1))
-					continue
-				fi
-				if [ "$rc" -ge 128 ]; then
-					signal_name=$(kill -l "$rc" 2>/dev/null)
-					not_ok "$testnum" "$single_case_name" "Expected exit code: >0, got: $rc (signal: SIG$signal_name)"
+				if ! expect_nonzero "$rc"; then
 					failed=$((failed + 1))
 					continue
 				fi
 				;;
 			SIG*)
-				if [ "$rc" -lt 128 ]; then
-					not_ok "$testnum" "$single_case_name" "Expected signal: $expected_rc, got: $rc"
-					failed=$((failed + 1))
-					continue
-				fi
-				signal_name=SIG$(kill -l "$rc" 2>/dev/null)
-				if [ "$signal_name" != "$expected_rc" ]; then
-					not_ok "$testnum" "$single_case_name" "Expected signal: $expected_rc, got: $rc (signal: $signal_name)"
+				if ! expect_signal "$expected_rc" "$rc"; then
 					failed=$((failed + 1))
 					continue
 				fi
 				;;
 			*)
-				if [ "$rc" != "$expected_rc" ]; then
-					if [ "$rc" -ge 128 ]; then
-						signal_name=$(kill -l "$rc" 2>/dev/null)
-						not_ok "$testnum" "$single_case_name" "Expected exit code: $expected_rc, got: $rc (signal: SIG$signal_name)"
-					else
-						not_ok "$testnum" "$single_case_name" "Expected exit code: $expected_rc, got: $rc"
-					fi
+				if ! expect_specific "$expected_rc" "$rc"; then
 					failed=$((failed + 1))
 					continue
 				fi
