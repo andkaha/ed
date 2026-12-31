@@ -13,8 +13,8 @@ bool get_help_mode(void);
 
 void set_prompt_mode(bool);
 bool get_prompt_mode(void);
-void set_prompt(const char *);
-const char *get_prompt(void);
+void set_prompt_string(const char *);
+const char *get_prompt_string(void);
 
 void set_silent_mode(void); /* Cannot be unset. */
 bool get_silent_mode(void);

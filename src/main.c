@@ -77,7 +77,7 @@ main(int argc, char *argv[])
 	while ((ch = getopt(argc, argv, "p:s")) != -1) {
 		switch (ch) {
 		case 'p':
-			set_prompt(optarg);
+			set_prompt_string(optarg);
 			set_prompt_mode(true);
 			break;
 		case 's':
@@ -102,7 +102,7 @@ main(int argc, char *argv[])
 #endif
 
 		if (get_prompt_mode())
-			fputs(get_prompt(), stdout);
+			fputs(get_prompt_string(), stdout);
 
 		/* Ensure user sees previous output, and prompt. */
 		fflush(stdout);

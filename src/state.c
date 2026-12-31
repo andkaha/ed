@@ -41,13 +41,13 @@ get_prompt_mode(void)
 }
 
 void
-set_prompt(const char *string)
+set_prompt_string(const char *string)
 {
 	prompt_string = string;
 }
 
 const char *
-get_prompt(void)
+get_prompt_string(void)
 {
 	return prompt_string;
 }
