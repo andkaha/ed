@@ -20,7 +20,7 @@
 static void
 usage(void)
 {
-	fprintf(stderr, "Usage: ed [-p string] [-s] [file]\n");
+	fprintf(stderr, "Usage: ed [-p string] [-s]\n");
 	exit(EXIT_FAILURE);
 }
 
