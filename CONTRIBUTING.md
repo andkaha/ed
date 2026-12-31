@@ -14,6 +14,34 @@ functionality found in more established implementations.
 
 If you *do* want to contribute code, please follow these guidelines.
 
+### Development environment
+
+These are the 3rd-party tools and libraries that I use to build and test
+the code:
+
+- [Clang](https://clang.llvm.org/) 22.1.6 (should work with \>=22, the
+  CI workflow uses 23.1.6)
+  - The versioning is mostly relevant for the `clang-format` utility,
+    which is used to enforce style rules (see below). Any C99 compiler
+    should be able to compile the code.
+- [GCC](https://gcc.gnu.org/) 16.1.0
+- [Meson](https://mesonbuild.com/) 1.12.1 with
+  [Ninja](https://ninja-build.org/) 1.11.1
+- [Boehm GC](https://github.com/bdwgc/bdwgc) 8.2.12 (optional, only
+  needed for leak detection code)
+- [Mandoc](https://mandoc.bsd.lv/), as distributed with OpenBSD 8.0
+  (optional, only needed for linting the manual and displaying it
+  formatted)
+
+I’m looking at the behaviours of existing `ed` implementations:
+
+- [`/bin/ed`](https://man.openbsd.org/ed.1), as distributed with OpenBSD
+  8.0
+- [GNU `ed`](https://www.gnu.org/software/ed/) version 1.20.2
+
+Note that the source code for these `ed` implementations is purposefully
+not studied.
+
 ### Style
 
 Try to follow OpenBSD’s “Kernel Normal Form” (KNF), as documented in
@@ -39,7 +67,7 @@ Tests should pass, both with and without leak detection enabled.
 To enable leak detection, ensure that the Boehm GC library and
 development headers are installed, and then configure the project with
 `-D leak_check=true` (add `--reconfigure` if you’ve already configured
-the project):
+the project, or do a setup in a separate build directory):
 
     meson setup -D leak_check=true build
 
@@ -47,4 +75,5 @@ Then run the tests with:
 
     meson test -C build
 
-Note that this will also run a lint test on the manual.
+Note that this will also run a lint test on the manual if Mandoc is
+available.
