@@ -8,6 +8,12 @@ intending to compete with existing or historical implementations of ed,
 and I don’t expect this project to be widely used. However, if you find
 it useful, feel free to use it.
 
+> Nothing new will be said here, nor have I any skill in composition.
+> Therefore I do not imagine that I can benefit others. I have done this
+> to perfume my own mind.
+
+– Śāntideva, Bodhicaryāvatāra
+
 ## License
 
 This project is licensed under the ISC license. See the LICENSE file at
