@@ -101,10 +101,12 @@ main(int argc, char *argv[])
 		GC_gcollect();
 #endif
 
-		if (get_prompt_mode()) {
+		if (get_prompt_mode())
 			fputs(get_prompt(), stdout);
-			fflush(stdout);
-		}
+
+		/* Ensure user sees previous output, and prompt. */
+		fflush(stdout);
+
 		if ((linelen = getline(&line, &linesize, stdin)) == -1)
 			break;
 
@@ -134,11 +136,23 @@ main(int argc, char *argv[])
 		 */
 		tcflush(STDIN_FILENO, TCIFLUSH);
 	}
+
 	if (ferror(stdin)) {
 		/* We fell out of the loop due to an error on stdin. */
 		perror("ed: standard input");
 		status = EXIT_FAILURE;
 	}
+
+	/*
+	 * Ensure that we flush output before exiting so that we don't
+	 * hide an error condition due to, e.g., a full disk.
+	 */
+	fflush(stdout);
+	if (ferror(stdout)) {
+		perror("ed: standard output");
+		status = EXIT_FAILURE;
+	}
+
 	free(line); /* Was allocated by getline() */
 
 	return status;
