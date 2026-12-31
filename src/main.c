@@ -37,7 +37,7 @@ parse_dispatch(const char *line)
 
 	if (*line == '\0') {
 		rc = fail(UNKNOWN_COMMAND); /* Empty line. */
-	} else if ((cmd = cmd_lookup(*line)) == NULL) {
+	} else if ((cmd = cmdtab_lookup(*line)) == NULL) {
 		rc = fail(UNKNOWN_COMMAND); /* Unknown command. */
 	} else if (*(line + 1) != '\0') {
 		/*
