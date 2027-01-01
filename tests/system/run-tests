@@ -4,11 +4,11 @@
 
 # Test harness for ed.
 #
-# Test cases are grouped into subdirectories under tests/cases.  Each
-# subdirectory contains further subdirectories, one for each test case.
-# This means that we have
+# Test cases are grouped into subdirectories under $topdir.  Each
+# subdirectory is a test group.  A test group directory contains further
+# subdirectories, one for each test case.  This means that we have
 #
-# tests/cases/000-group/000-case/
+# 	$top_dir/000-group/000-case/
 #
 # Each test case consists of one or more files:
 #
@@ -213,6 +213,8 @@ read_status_file () {
 }
 
 check_status () {
+	# TODO: Needs refactoring.
+
 	if [ -n "${signal_name+set}" ]; then
 		if [ "$actual_status" -lt 128 ]; then
 			printf 'expected signal SIG%s, got status %d\n' \
@@ -313,6 +315,8 @@ report_ok () {
 }
 
 report_not_ok () {
+	# TODO: Refactor together with report_ok().
+
 	if [ -n "${reason+set}" ]; then
 		if [ -n "${kind+set}" ]; then
 			printf 'not ok %d - %s/%s # %s %s\n' \
