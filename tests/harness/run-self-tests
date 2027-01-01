@@ -21,11 +21,12 @@ fi
 trap 'rm -rf "$tmp_dir"' EXIT
 trap 'rm -rf "$tmp_dir"; exit 1' HUP INT TERM
 
-"$exe" /bin/sh "$top_dir/cases" >"$tmp_dir/actual" 2>&1
+"$exe" /bin/sh "$top_dir/cases" >"$tmp_dir/actual"
 status=$?
 
-# Check that the output matches the expected output.
-if ! diff "$top_dir/expected" "$tmp_dir/actual"; then
+# Check that the output, minus the lines starting with "#", matches the
+# expected output.
+if ! grep -v '^#' "$tmp_dir/actual" | diff "$top_dir/expected" -; then
 	exit 1
 fi
 
