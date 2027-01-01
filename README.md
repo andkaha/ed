@@ -11,7 +11,8 @@ it useful, feel free to use it.
 > Nothing new will be said here, nor have I any skill in composition.
 > Therefore I do not imagine that I can benefit others. I have done this
 > to perfume my own mind.\
-> *– Śāntideva, Bodhicaryāvatāra*
+> *– Śāntideva, The Bodhicaryāvatāra (translated by Kate Crosby and
+> Andrew Skilton)*
 
 ## License
 
