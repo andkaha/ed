@@ -19,7 +19,7 @@ If you *do* want to contribute code, please follow these guidelines.
 These are the 3rd-party tools and libraries that I use to build and test
 the code:
 
-- [Clang](https://clang.llvm.org/) 22.1.6 (should work with \>=22, the
+- [Clang](https://clang.llvm.org/) 22.1.6 (should work with \>=22; the
   CI workflow uses 23.1.6)
   - The versioning is mostly relevant for the `clang-format` utility,
     which is used to enforce style rules (see below). Any C99 compiler
@@ -32,6 +32,8 @@ the code:
 - [Mandoc](https://mandoc.bsd.lv/), as distributed with OpenBSD 8.0
   (optional, only needed for linting the manual and displaying it
   formatted)
+- [cmocka](https://cmocka.org/) 1.1.5 (optional, needed for running the
+  unit tests; the CI workflow uses 2.0.1)
 
 I’m looking at the behaviours of existing `ed` implementations:
 
