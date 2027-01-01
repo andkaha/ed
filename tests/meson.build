@@ -23,3 +23,9 @@ if mandoc.found()
         args: ['-T', 'lint', '-W', 'style', cf.full_path()],
     )
 endif
+
+cmocka = dependency('cmocka', required: false)
+if cmocka.found()
+  subdir('unit')
+endif
+
