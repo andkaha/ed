@@ -13,9 +13,9 @@ project(
 
 add_project_arguments('-D_XOPEN_SOURCE=700', language: 'c')
 
-cc = meson.get_compiler('c')
+compiler = meson.get_compiler('c')
 
-warning_args = cc.get_supported_arguments(
+warning_args = compiler.get_supported_arguments(
     [
         '-Wmissing-prototypes',
         '-Wstrict-prototypes',

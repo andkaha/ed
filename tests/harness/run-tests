@@ -1,0 +1,55 @@
+#!/bin/sh
+
+set -u
+
+export LC_ALL=C
+
+# Self-test for the test harness.
+
+if [ "$#" -ne 2 ]; then
+	printf 'Expected 2 arguments, got %d\n' "$#" >&2
+	exit 1
+fi
+
+exe=$1
+top_dir=$2
+
+if ! tmp_dir=$(mktemp -d); then
+	echo 'Failed to create temporary directory' >&2
+	exit 1
+fi
+trap 'rm -rf "$tmp_dir"' EXIT
+trap 'rm -rf "$tmp_dir"; exit 1' HUP INT TERM
+
+echo 'Messages about segmentation faults etc. below are expected.' >&2
+"$exe" /bin/sh "$top_dir" >"$tmp_dir/actual"
+status=$?
+
+# Store the expected output.
+cat >"$tmp_dir/expected" <<-'END_EXPECTED'
+	1..15
+	ok 1 - 001-self-test/001-pass
+	not ok 2 - 001-self-test/002-stdout
+	not ok 3 - 001-self-test/003-stderr
+	not ok 4 - 001-self-test/004-status
+	ok 5 - 001-self-test/005-number
+	ok 6 - 001-self-test/006-above-zero
+	not ok 7 - 001-self-test/007-crash
+	ok 8 - 001-self-test/008-signal
+	not ok 9 - 001-self-test/009-other-signal
+	not ok 10 - 001-self-test/010-no-signal
+	ok 11 - 001-self-test/011-skip # SKIP later
+	not ok 12 - 001-self-test/012-todo-status # TODO later
+	not ok 13 - 001-self-test/013-todo-stdout # TODO later
+	ok 14 - 001-self-test/014-todo-passes # TODO later
+	ok 15 - 001-self-test/015-args
+END_EXPECTED
+
+# Check that the output, minus the lines starting with "#", matches the
+# expected output.
+if ! grep -v '^#' "$tmp_dir/actual" | diff "$tmp_dir/expected" -; then
+	exit 1
+fi
+
+# Check that the exit status from the test harness is 1.
+test "$status" -eq 1
