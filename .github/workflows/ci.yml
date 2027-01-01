@@ -90,7 +90,8 @@ jobs:
             build-base \
             cmocka \
             mandoc \
-            meson
+            meson \
+            pkgconfig
 
       - name: Run Meson build
         env:
