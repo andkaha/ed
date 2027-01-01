@@ -1,5 +1,14 @@
 test(
-    'integration',
+    'harness',
+    find_program('harness/run-self-tests'),
+    args: [
+        meson.current_source_dir() / 'run-tests',
+        meson.current_source_dir() / 'harness',
+    ],
+)
+
+test(
+    'system',
     find_program('run-tests'),
     args: [exe.full_path(), meson.current_source_dir() / 'cases'],
     protocol: 'tap',
