@@ -21,6 +21,7 @@ fi
 trap 'rm -rf "$tmp_dir"' EXIT
 trap 'rm -rf "$tmp_dir"; exit 1' HUP INT TERM
 
+echo 'Messages about segmentation faults etc. below are expected.' >&2
 "$exe" /bin/sh "$top_dir/cases" >"$tmp_dir/actual"
 status=$?
 
