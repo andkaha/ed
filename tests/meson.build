@@ -26,6 +26,6 @@ endif
 
 cmocka = dependency('cmocka', required: false)
 if cmocka.found()
-  subdir('unit')
+    subdir('unit')
 endif
 
