@@ -88,10 +88,9 @@ jobs:
             ${{ matrix.compiler }} \
             ${{ matrix.leak_check && 'gc-dev' || '' }} \
             build-base \
-            cmocka \
+            cmocka-dev \
             mandoc \
-            meson \
-            pkgconfig
+            meson
 
       - name: Run Meson build
         env:
