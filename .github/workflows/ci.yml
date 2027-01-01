@@ -82,12 +82,13 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      - name: Install build dependencies
+      - name: Install build and test dependencies
         run: |
           apk add --no-cache \
             ${{ matrix.compiler }} \
             ${{ matrix.leak_check && 'gc-dev' || '' }} \
             build-base \
+            cmocka \
             mandoc \
             meson
 
