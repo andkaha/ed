@@ -53,7 +53,9 @@ jobs:
 
       - name: Run Shellcheck
         run: |
-          shellcheck tests/run-tests
+          shellcheck \
+            tests/harness/run-tests \
+            tests/system/run-tests
 
   build:
     runs-on: ubuntu-latest
