@@ -14,7 +14,7 @@ exe = executable(
     install: true,
 )
 
-cf = configure_file(
+manual = configure_file(
     input: 'ed.mdoc',
     output: 'ed.1',
     configuration: {
@@ -22,4 +22,4 @@ cf = configure_file(
     },
 )
 
-install_man(cf)
+install_man(manual)
