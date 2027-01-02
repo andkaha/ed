@@ -11,18 +11,24 @@
 
 struct rec {
 	size_t size;
+
+	/* The data array is always size + 1 bytes long; the final byte
+	   is always '\0'. Note: "data", not "text", because it may
+	   contain embedded NUL bytes. */
 	char *data;
 };
 
 struct rec *
-rec_create(size_t size, char *data)
+rec_create(size_t size, const char *data)
 {
 	struct rec *r;
 
 	r = xmalloc(sizeof *r);
 	r->size = size;
-	r->data = xmalloc_atomic(size);
+	r->data = xmalloc_atomic((size + 1) * sizeof *r->data);
+
 	memcpy(r->data, data, size);
+	r->data[size] = '\0';
 
 	return r;
 }
@@ -35,4 +41,16 @@ rec_destroy(struct rec *r)
 
 	xfree(r->data);
 	xfree(r);
+}
+
+const char *
+rec_data(const struct rec *r)
+{
+	return r->data;
+}
+
+size_t
+rec_size(const struct rec *r)
+{
+	return r->size;
 }

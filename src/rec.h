@@ -10,10 +10,10 @@
 
 struct rec; /* pimpl */
 
-struct rec *rec_create(size_t, char *);
+struct rec *rec_create(size_t, const char *);
 void rec_destroy(struct rec *);
 
-char *rec_text(const struct rec *);
+const char *rec_data(const struct rec *);
 size_t rec_size(const struct rec *);
 
 #endif /* REC_H */
