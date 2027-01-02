@@ -27,3 +27,18 @@ test(
     env: ['CMOCKA_MESSAGE_OUTPUT=TAP'],
     protocol: 'tap',
 )
+
+test_rec = executable(
+    'test_rec',
+    'test_rec.c',
+    dependencies: [cmocka, ed_lib_deps],
+    install: false,
+)
+
+test(
+    'rec',
+    test_rec,
+    suite: 'unit',
+    env: ['CMOCKA_MESSAGE_OUTPUT=TAP'],
+    protocol: 'tap',
+)
