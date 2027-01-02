@@ -108,8 +108,8 @@ test_rec_copies_data(void **state)
 	assert_int_equal(rec_size(r), len);
 	assert_string_equal(rec_data(r), text);
 
-        /* Modify the original text string to ensure that the record
-           keeps its own copy. */
+	/* Modify the original text string to ensure that the record
+	   keeps its own copy. */
 	text[0] = 'T';
 	assert_string_equal(rec_data(r), "test data");
 

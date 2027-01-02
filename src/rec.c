@@ -23,9 +23,9 @@ rec_create(const char *data, size_t size)
 {
 	struct rec *r;
 
-        /* We allow data to be NULL if size is 0, but not otherwise.
-           The caller must ensure that data points to at least size
-           bytes of valid memory. */
+	/* We allow data to be NULL if size is 0, but not otherwise.
+	   The caller must ensure that data points to at least size
+	   bytes of valid memory. */
 	assert(data != NULL || size == 0);
 
 	r = xmalloc(sizeof *r);
