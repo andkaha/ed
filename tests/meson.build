@@ -10,9 +10,9 @@ test(
 test(
     'system',
     find_program('system/run-tests'),
-    args: [exe.full_path(), meson.current_source_dir() / 'system/cases'],
+    args: [ed_exe.full_path(), meson.current_source_dir() / 'system/cases'],
     protocol: 'tap',
-    depends: exe,
+    depends: ed_exe,
 )
 
 cmocka = dependency('cmocka', required: false)
@@ -25,6 +25,6 @@ if mandoc.found()
     test(
         'manual',
         mandoc,
-        args: ['-T', 'lint', '-W', 'style', manual.full_path()],
+        args: ['-T', 'lint', '-W', 'style', ed_manual.full_path()],
     )
 endif
