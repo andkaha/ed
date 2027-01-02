@@ -6,8 +6,24 @@ test_true = executable(
 )
 
 test(
-    'unit-true',
+    'true',
     test_true,
+    suite: 'unit',
+    env: ['CMOCKA_MESSAGE_OUTPUT=TAP'],
+    protocol: 'tap',
+)
+
+test_state = executable(
+    'test_state',
+    'test_state.c',
+    dependencies: [cmocka, ed_lib_deps],
+    install: false,
+)
+
+test(
+    'state',
+    test_state,
+    suite: 'unit',
     env: ['CMOCKA_MESSAGE_OUTPUT=TAP'],
     protocol: 'tap',
 )
