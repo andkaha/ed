@@ -6,23 +6,23 @@
 #include "cmd.h"
 #include "err.h"
 
-static enum error current_error = ERR_NONE;
+static enum err current_err = ERR_NONE;
 
 enum cmd_rc
-err_fail(enum error e)
+err_fail(enum err e)
 {
-	set_error(e);
+	set_err(e);
 	return CMD_ERR;
 }
 
 void
-set_error(enum error e)
+set_err(enum err e)
 {
-	current_error = e;
+	current_err = e;
 }
 
-enum error
-get_error(void)
+enum err
+get_err(void)
 {
-	return current_error;
+	return current_err;
 }

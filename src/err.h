@@ -8,15 +8,15 @@
 
 #include "cmd.h"
 
-enum error {
+enum err {
 	ERR_NONE = 0,
 	ERR_UNKNOWN_COMMAND,
 	ERR_TRAILING_CHARACTERS,
 };
 
-enum cmd_rc err_fail(enum error);
+enum cmd_rc err_fail(enum err);
 
-void set_error(enum error);
-enum error get_error(void);
+void set_err(enum err);
+enum err get_err(void);
 
 #endif /* ERR_H */

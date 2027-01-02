@@ -12,21 +12,21 @@
 enum cmd_rc
 cmd_help(void)
 {
-	const char *message = NULL;
+	const char *msg = NULL;
 
-	switch (get_error()) {
+	switch (get_err()) {
 	case ERR_NONE:
 		break;
 	case ERR_UNKNOWN_COMMAND:
-		message = "unknown command";
+		msg = "unknown command";
 		break;
 	case ERR_TRAILING_CHARACTERS:
-		message = "trailing characters";
+		msg = "trailing characters";
 		break;
 	}
 
-	if (message != NULL)
-		printf("%s\n", message);
+	if (msg != NULL)
+		printf("%s\n", msg);
 
 	return CMD_OK;
 }
