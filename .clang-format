@@ -18,5 +18,8 @@ BreakAfterOpenBracketFunction: true
 # Control structures
 IndentCaseLabels: false
 
+# Comments
+ReflowComments: true
+
 # General
 SortIncludes: Never

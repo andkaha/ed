@@ -1,11 +1,11 @@
 /*
- * Copyright (c) 2026 Matti Andreas Kähäri <matti.kahari@pm.me>
+ * Copyright (c) 2026, 2027 Matti Andreas Kähäri <matti.kahari@pm.me>
  * SPDX-License-Identifier: ISC
  */
 
 #include <stddef.h>
 
-#include "cmd.h"
+#include "cmdtab.h"
 
 static const struct cmd cmdtab[] = {
     {'H', cmd_help_mode},
@@ -19,13 +19,13 @@ static const struct cmd cmdtab[] = {
 const struct cmd *
 cmdtab_lookup(char name)
 {
-	const struct cmd *cmd = NULL;
+	const struct cmd *c = NULL;
 
 	for (int i = 0; cmdtab[i].name != '\0'; i++)
 		if (name == cmdtab[i].name) {
-			cmd = &cmdtab[i];
+			c = &cmdtab[i];
 			break;
 		}
 
-	return cmd;
+	return c;
 }
