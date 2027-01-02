@@ -29,6 +29,14 @@ add_project_arguments(warning_args, language: 'c')
 ed_deps = []
 
 if get_option('leak_check')
+    add_test_setup(
+        'leak_check',
+        env: [
+            'GC_FIND_LEAK=1',
+            'GC_ABORT_ON_LEAK=1',
+        ],
+        is_default: true,
+    )
     ed_deps += dependency('bdw-gc')
     add_project_arguments('-DENABLE_LEAK_CHECK', '-DGC_DEBUG', language: 'c')
 endif
