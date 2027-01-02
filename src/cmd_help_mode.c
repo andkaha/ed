@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Matti Andreas Kähäri <matti.kahari@pm.me>
+ * Copyright (c) 2026, 2027 Matti Andreas Kähäri <matti.kahari@pm.me>
  * SPDX-License-Identifier: ISC
  */
 
@@ -9,10 +9,10 @@
 #include "state.h"
 
 /* H */
-enum cmdrc
+enum cmd_rc
 cmd_help_mode(void)
 {
-	enum cmdrc rc = CMD_OK;
+	enum cmd_rc rc = CMD_OK;
 
 	bool is_enabled;
 

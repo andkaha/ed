@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Matti Andreas Kähäri <matti.kahari@pm.me>
+ * Copyright (c) 2026, 2027 Matti Andreas Kähäri <matti.kahari@pm.me>
  * SPDX-License-Identifier: ISC
  */
 
@@ -13,8 +13,8 @@
 #include <gc.h>
 #endif
 
-#include "cmd.h"
-#include "error.h"
+#include "cmdtab.h"
+#include "err.h"
 #include "state.h"
 
 static void
@@ -24,29 +24,29 @@ usage(void)
 	exit(EXIT_FAILURE);
 }
 
-static enum cmdrc
+static enum cmd_rc
 parse_dispatch(const char *line)
 {
-	const struct cmd *cmd;
+	const struct cmd *c;
 
-	enum cmdrc rc;
+	enum cmd_rc rc;
 
 	/* Skip leading spaces and tabs. */
 	while (*line != '\0' && isblank((unsigned char)*line))
 		line++;
 
 	if (*line == '\0') {
-		rc = fail(ERR_UNKNOWN_COMMAND); /* Empty line. */
-	} else if ((cmd = cmdtab_lookup(*line)) == NULL) {
-		rc = fail(ERR_UNKNOWN_COMMAND); /* Unknown command. */
+		rc = err_fail(ERR_UNKNOWN_COMMAND); /* Empty line. */
+	} else if ((c = cmdtab_lookup(*line)) == NULL) {
+		rc = err_fail(ERR_UNKNOWN_COMMAND); /* Unknown command. */
 	} else if (*(line + 1) != '\0') {
 		/*
 		 * POSIX does not say what to do here.  Both OpenBSD and
 		 * GNU treat this as an error.
 		 */
-		rc = fail(ERR_TRAILING_CHARACTERS);
+		rc = err_fail(ERR_TRAILING_CHARACTERS);
 	} else
-		rc = cmd->func();
+		rc = c->func();
 
 	return rc;
 }
@@ -95,7 +95,7 @@ main(int argc, char *argv[])
 	 * MAIN LOOP.
 	 */
 	for (;;) {
-		enum cmdrc rc;
+		enum cmd_rc rc;
 
 #if defined(ENABLE_LEAK_CHECK)
 		GC_gcollect();

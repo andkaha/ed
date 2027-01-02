@@ -1,15 +1,15 @@
 /*
- * Copyright (c) 2026 Matti Andreas Kähäri <matti.kahari@pm.me>
+ * Copyright (c) 2026, 2027 Matti Andreas Kähäri <matti.kahari@pm.me>
  * SPDX-License-Identifier: ISC
  */
 
 #include <stdio.h>
 
 #include "cmd.h"
-#include "error.h"
+#include "err.h"
 
 /* h */
-enum cmdrc
+enum cmd_rc
 cmd_help(void)
 {
 	const char *message = NULL;

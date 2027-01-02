@@ -1,24 +1,24 @@
 /*
- * Copyright (c) 2026 Matti Andreas Kähäri <matti.kahari@pm.me>
+ * Copyright (c) 2026, 2027 Matti Andreas Kähäri <matti.kahari@pm.me>
  * SPDX-License-Identifier: ISC
  */
 
 #include "cmd.h"
-#include "error.h"
+#include "err.h"
 
 static enum error current_error = ERR_NONE;
 
-enum cmdrc
-fail(enum error err)
+enum cmd_rc
+err_fail(enum error e)
 {
-	set_error(err);
+	set_error(e);
 	return CMD_ERR;
 }
 
 void
-set_error(enum error err)
+set_error(enum error e)
 {
-	current_error = err;
+	current_error = e;
 }
 
 enum error
